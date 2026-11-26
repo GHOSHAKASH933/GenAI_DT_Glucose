@@ -169,3 +169,58 @@ def mond_table(A):
         r"\multicolumn{2}{c}{\textbf{Interval score}}\\ \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}"
         r"\textbf{Model} & pooled & per type & pooled & per type & pooled & per type",
         rows, size=r"\scriptsize"))
+
+
+# ---------------------------------------------------------------- follow-up analyses (p1_followup.py)
+
+FU_MODELS = [("gauss_mlp", "Gaussian MLP"), ("transformer", "Transformer, Gaussian head"), ("diffusion", "Diffusion twin")]
+
+
+def fu_get(FU, *path):
+    out = []
+    for r in FU:
+        v = r
+        for p in path:
+            v = v[p]
+        out.append(v)
+    return out
+
+
+def fu_tables(FU):
+    rows = []
+    for k, lab in FU_MODELS:
+        g = lambda *p: fu_get(FU, "f1", k, *p)
+        rows.append(f"{lab} & {c(g('whole', 'brier'), 4)} & {c(g('shuffled', 'brier'), 4)} & {c(g('whole', 'ece'), 3)} & "
+                    f"{c(g('shuffled', 'ece'), 3)} & {c(g('single_step', 'ece'), 3)}")
+    t1 = table(
+        "Calibration of the predicted probability of glucose below 70 mg/dL within 60 minutes, from the model's own draws "
+        "and after shuffling the draws independently at every step (which keeps each step's distribution and removes the "
+        "dependence between steps). The last column is for a single-step event, the 60-minute value below 70 mg/dL. Mean over "
+        "seeds with bootstrap 95\\% interval.", "tab:fu_joint", "lccccc",
+        r"& \multicolumn{2}{c}{\textbf{Brier score}} & \multicolumn{3}{c}{\textbf{ECE}}\\ "
+        r"\cmidrule(lr){2-3}\cmidrule(lr){4-6}\textbf{Model} & own draws & shuffled & own draws & shuffled & single step",
+        rows, size=r"\scriptsize")
+    rows = []
+    for k, lab in FU_MODELS[1:]:
+        for meth, ml in (("raw", "as sampled"), ("isotonic", "isotonic"), ("platt", "Platt")):
+            g = lambda f: fu_get(FU, "f2", k, meth, f)
+            rows.append(f"{lab if meth == 'raw' else ''} & {ml} & {c(g('brier'), 4)} & {c(g('ece'), 3)} & {c(g('auroc'), 3)}")
+    t2 = table(
+        "Hypoglycaemia probabilities before and after recalibration fitted on validation patients and applied to test "
+        "patients.", "tab:fu_recal", "llccc",
+        r"\textbf{Model} & \textbf{Probability} & \textbf{Brier score} & \textbf{ECE} & \textbf{AUROC}", rows, size=r"\scriptsize")
+    steps = sorted(FU[0]["f3"], key=int)
+    ms15 = fu_get(FU, "f3", "15", "ms_32_draws")
+    rows = []
+    for s in steps:
+        g = lambda f: fu_get(FU, "f3", s, f)
+        rel = [a / b for a, b in zip(g("ms_32_draws"), ms15)]
+        rows.append(f"{s} & {c(g('rmse_60'))} & {c(g('crps_60'), 2)} & {c(g('energy'), 2)} & {c(g('brier'), 4)} & "
+                    f"{c(g('ece'), 3)} & {m(rel, 2)}")
+    t3 = table(
+        "The diffusion twin sampled with different numbers of DDIM steps (the main results use 15). RMSE and CRPS at 60 "
+        "minutes in mg/dL; energy distance to observed trajectories; hypoglycaemia Brier score and ECE; sampling time "
+        "relative to 15 steps, measured in the same process.", "tab:fu_steps", "lcccccc",
+        r"\textbf{Steps} & \textbf{RMSE 60} & \textbf{CRPS 60} & \textbf{Energy dist.} & \textbf{Brier} & \textbf{ECE} & \textbf{Time}",
+        rows, size=r"\scriptsize")
+    return t1 + "\n" + t2 + "\n" + wide(t3)

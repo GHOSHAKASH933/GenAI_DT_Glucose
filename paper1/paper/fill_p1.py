@@ -179,6 +179,12 @@ assert [r["seed"] for r in RR] == [r["seed"] for r in ADV], "rerun and advanced 
 from narrative_adv import mond_narrative
 tok["mond_table"] = AT.mond_table(RR)
 TA.update(mond_narrative(RR, ADV))
+# follow-up analyses (p1_followup.py): joint against marginal probabilities, recalibration, DDIM steps
+FU_SRC = os.environ.get("FU_SRC", str(RESDIR / "paper1_followup.json"))
+FU = json.load(open(FU_SRC))["runs"]
+assert sorted(r["seed"] for r in FU) == sorted(r["seed"] for r in ADV), "follow-up and advanced runs must share seeds"
+from narrative_adv import fu_narrative
+TA.update(fu_narrative(FU))
 tok.update({k: v for k, v in TA.items() if isinstance(v, str)})
 tok.update({k: v for k, v in adv_framing(ADV, RUNS, HY, LAT, g, h, TA).items() if isinstance(v, str)})
 

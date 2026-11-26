@@ -35,7 +35,7 @@ Values are means over splits; the paper reports bootstrap intervals and per-spli
 - Ridge regression, the GRU, the Gaussian MLP, the Transformer and the quantile network sit within 0.7 mg/dL of each other at 60 minutes.
 - The plain CVAE twin is the odd one out (31.3 mg/dL). The diffusion twin, with no linear base, is not (25.2), so the accuracy penalty comes from the CVAE and not from generative twins as a class.
 - Gaussian-head samples zigzag from step to step, while diffusion samples are smooth and about four times closer to real trajectories in energy distance.
-- For hypoglycaemia the Transformer ranks best (AUROC) and the diffusion models give the better probabilities (Brier score, ECE).
+- For hypoglycaemia the Transformer ranks best (AUROC) and the diffusion models give the better raw probabilities (Brier score, ECE). Part of that advantage comes from sampling whole trajectories: shuffling the diffusion samples step by step, which keeps every per-step distribution, worsens its calibration in 8 of 8 splits and covers about 30% of the gap. Recalibrating the Transformer on validation patients (isotonic regression) brings its Brier score from 0.022 to 0.016, level with the diffusion twin, at an unchanged AUROC.
 - Raw 90% intervals under-cover for every model. Pooled split-conformal correction fixes the average but leaves type 1 patients at 0.84–0.88. A separate (Mondrian) correction for each diabetes type brings them to 0.89–0.91, higher in all 8 splits for 8 of 9 models, with an unchanged interval score. The catch is that each validation split holds only two or three type 1 patients, so on a single split type 1 coverage ranges from 0.83 to 0.98.
 - Adapting to a new patient, federated averaging for dissimilar clients and int8 quantisation did not give the gains that twin proposals usually claim (details in the paper).
 
@@ -49,9 +49,10 @@ Values are means over splits; the paper reports bootstrap intervals and per-spli
 ```bash
 pip install -r requirements.txt
 # put the Shanghai files into data/ (see data/README.md)
-make test          # 21 unit tests and a synthetic end-to-end smoke test, about 10 s
+make test          # 24 unit tests and a synthetic end-to-end smoke test, about 30 s
 make quick         # 2-epoch pass of the extended benchmark on the real data
 make experiments   # full study, 8 seeds; several hours on 2 CPU cores
+make followup      # follow-up analyses (joint vs marginal, recalibration, DDIM steps), 8 seeds in 4 processes
 make summary       # headline table as results/summary.md
 make paper         # tables, figures and main.tex from results/*.json (needs the manuscript files, see below)
 ```
@@ -69,6 +70,9 @@ paper1/           experiments
   p1_hybrid.py        hybrid twin (ridge + CVAE residual)
   p1_advanced.py      Transformer, diffusion, CQR, base x generator hybrids, subgroup and
                       calibration analyses, ablations, training-set size
+  p1_followup.py      follow-up: joint against marginal hypoglycaemia probabilities, recalibration,
+                      number of DDIM sampling steps
+  merge_runs.py       merges result files from parallel processes
   latency_bench.py    latency and parameter counts on an idle CPU thread
   windowing.py        windows and patient-level splits
   summarise.py        headline table (Markdown) from the result files
@@ -88,6 +92,18 @@ tests/            unit tests and a smoke test
   the first: the mean 60-minute RMSE of every model is within 0.18 mg/dL, and pooled coverage within 0.004. All other
   numbers in the paper still come from the first run. The per-type results are in the table at the end of
   `results/summary.md` and in a new subsection of the paper.
+- **Follow-up analyses** (`paper1/p1_followup.py`, `results/paper1_followup.json`, logs `paper1_followup_*.log`). They
+  answer three questions the paper had left open, on the same splits and training recipes, retraining the Gaussian MLP,
+  the Transformer and the diffusion twin:
+  1. *Why are diffusion probabilities better calibrated?* Gaussian-head models are well calibrated for a single-step
+     event (ECE about 0.011) and poorly for the hour-long event (about 0.03). Shuffling the diffusion samples across draws
+     at each step raises its Brier score from 0.0160 to 0.0181 and its ECE from 0.007 to 0.013 in 8 of 8 splits. That is
+     about 30% of the gap to the Gaussian-head models; the rest lies in the per-step distributions.
+  2. *Can recalibration fix the Transformer?* Yes. Isotonic regression fitted on validation patients lowers its Brier
+     score from 0.0221 to 0.0162 and its ECE from 0.030 to 0.004 (8 of 8 splits), level with the diffusion twin, with
+     AUROC unchanged at 0.973.
+  3. *Can the diffusion sampler be made cheaper?* Ten DDIM steps take about 0.6 of the time of 15 and cost 0.4 mg/dL
+     in RMSE. Five steps break the sampler.
 - The paper now cites the companion study (below) where it leaves the treatment question to separate work.
 - `.gitignore` no longer hides the run logs in `results/`, and keeps the manuscript files and Overleaf zips out of the
   repository.

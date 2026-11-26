@@ -15,10 +15,18 @@ experiments:     ## full study: 8 seeds, about 5 hours on 2 CPU cores (seeds can
 	$(PY) paper1/merge_advanced.py
 	$(PY) paper1/latency_bench.py     # run on an otherwise idle machine
 
+followup:        ## follow-up analyses (joint vs marginal, recalibration, DDIM steps), 8 seeds in 4 processes
+	$(PY) paper1/p1_followup.py --seeds 0-1 --out results/followup_a.json & \
+	$(PY) paper1/p1_followup.py --seeds 2-3 --out results/followup_b.json & \
+	$(PY) paper1/p1_followup.py --seeds 4-5 --out results/followup_c.json & \
+	$(PY) paper1/p1_followup.py --seeds 6-7 --out results/followup_d.json & \
+	wait
+	$(PY) paper1/merge_runs.py results/paper1_followup.json results/followup_a.json results/followup_b.json results/followup_c.json results/followup_d.json
+
 summary:         ## headline table of the extended benchmark as Markdown
 	$(PY) paper1/summarise.py > results/summary.md
 
 paper:           ## regenerate tables, figures and main.tex from results/*.json
 	cd paper1/paper && $(PY) figures_p1.py && $(PY) figures_adv.py && $(PY) fill_p1.py
 
-.PHONY: test quick experiments summary paper
+.PHONY: test quick experiments followup summary paper
