@@ -123,9 +123,6 @@ loader and the CVAE implementation. They do not share experiments, tables or fig
 
 Only 12 patients have type 1 diabetes, all splits draw on one pool of 112 patients, and there is no external validation cohort yet. Meals carry no carbohydrate amounts. The neural baselines are small and were not tuned beyond a fixed recipe. The twin forecasts glucose given the insulin and meals that were actually recorded; it has not been evaluated for choosing doses and must not be used that way. This is research code and not a medical device.
 
-## Use of AI tools
-
-Claude (Anthropic) helped write and debug the code, run the experiments and edit the text. The author reviewed the output and is responsible for it. The same statement appears in the manuscript.
 
 ## Licence and citation
 
