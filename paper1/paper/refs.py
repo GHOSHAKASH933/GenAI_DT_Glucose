@@ -252,7 +252,7 @@ R.update({
 # ---- companion study (cited by Paper 1 for the treatment-effect question)
 R.update({
  "Ghosh2026decline": dict(kind="unpub", au=["A. Ghosh", "A. Dalui"],
-     title="When a digital twin should decline to answer: Treatment-effect validity and calibrated abstention in generative digital twins",
+     title="When a digital twin should decline to answer: Treatment-effect validity, positivity and calibrated abstention in generative digital twins",
      note="Manuscript in preparation", y=2026),
 })
 R.update({
