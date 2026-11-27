@@ -27,6 +27,8 @@ R = {
      title="Clinical targets for continuous glucose monitoring data interpretation: Recommendations from the international consensus on time in range", j="Diabetes Care", y=2019, v="42", n="8", p="1593--1603", doi="10.2337/dci19-0028"),
  "Viceconti2020": dict(kind="article", au=["M. Viceconti", "M. De Vos", "S. Mellone", "L. Geris"],
      title="Position paper: Credibility of in silico trial technologies---A theoretical framing", j="IEEE J. Biomed. Health Inform.", y=2020, v="24", n="1", p="4--13", doi="10.1109/JBHI.2019.2949888"),
+ "Kyriacou2016": dict(kind="article", au=["D.N. Kyriacou", "R.J. Lewis"],
+     title="Confounding by indication in clinical research", j="JAMA", y=2016, v="316", n="17", p="1818--1819", doi="10.1001/jama.2016.16435"),
  "Bruynseels2018": dict(kind="article", au=["K. Bruynseels", "F. Santoni de Sio", "J. van den Hoven"],
      title="Digital twins in health care: Ethical implications of an emerging engineering paradigm", j="Front. Genet.", y=2018, v="9", p="31", doi="10.3389/fgene.2018.00031"),
  "Sohn2015": dict(kind="conf", au=["K. Sohn", "H. Lee", "X. Yan"], title="Learning structured output representation using deep conditional generative models",
