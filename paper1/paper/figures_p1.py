@@ -62,7 +62,7 @@ def horizon():
         ax[0].plot(hs, mu, "o-", color=COL[k], label=NAME[k], lw=1.4, ms=4)
     ax[0].plot(hs, [np.mean([r["accuracy"][f"rmse_{x}"] for r in HY]) for x in hs], "s-", color="#7a1f3d", label="Hybrid twin", lw=1.6, ms=4)
     ax[0].set_xticks(hs); ax[0].set_xlabel("Forecast horizon (min)"); ax[0].set_ylabel("RMSE (mg/dL)")
-    ax[0].legend(frameon=False, fontsize=7); ax[0].set_title("(a) Error by horizon", loc="left")
+    ax[0].set_ylim(top=64); ax[0].legend(frameon=False, fontsize=6.5, loc="upper left", ncol=2); ax[0].set_title("(a) Error by horizon", loc="left")
     ks = list(COL)
     for j, k in enumerate(ks):
         mu, a, b = ci([r["accuracy"][k]["ceg_A_60"] for r in RES])
