@@ -111,8 +111,8 @@ tests/            unit tests and a smoke test
 
 ## Companion paper
 
-The same author's second study, *When a Digital Twin Should Decline to Answer: Treatment-Effect Validity and
-Calibrated Abstention in Generative Digital Twins* (Ghosh and Dalui; code in the separate repository
+The same author's second study, *When a Digital Twin Should Decline to Answer: Treatment-Effect Validity, Positivity
+and Calibrated Abstention in Generative Digital Twins* (code in the separate repository
 `GenAI_DT_Decline`), asks a different question. This benchmark compares forecasters and asks how accurate and how
 well calibrated they are. The companion paper asks whether a generative twin learns the causal effect of insulin and
 whether it can be trusted to choose doses. It works mainly in simulation, where the true effect is known, and it uses
