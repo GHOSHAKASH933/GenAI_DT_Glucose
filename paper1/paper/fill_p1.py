@@ -14,7 +14,7 @@ try:
     from narrative_p1 import narrative
 except ImportError:
     sys.exit("The manuscript text (template.tex, narrative_p1.py, narrative_adv.py) is not part of this repository. "
-             "Copy the three files from the manuscript_sources archive into paper1/paper/ to rebuild the paper.")
+             "Copy the three files from the sources/ folder of the private manuscript repository into paper1/paper/ to rebuild the paper.")
 
 import os
 PREVIEW = "--preview" in sys.argv       # layout check while only some seeds of the extended benchmark exist; never for delivery
@@ -203,3 +203,8 @@ else:
     print("NOTE: put the official MDPI Definitions folder (mdpi.cls etc.) into paper1/paper/Definitions before compiling.")
 (B / "main.tex").write_text(out)
 print("wrote", B / "main.tex", len(out.split()), "words (approx.)")
+if not PREVIEW:
+    # keep the private manuscript repository's copy of the text sources current
+    (B / "sources").mkdir(exist_ok=True)
+    for f in ("template.tex", "narrative_p1.py", "narrative_adv.py"):
+        shutil.copy2(HERE / f, B / "sources" / f)
