@@ -255,7 +255,7 @@ R.update({
 R.update({
  "Ghosh2026decline": dict(kind="unpub", au=["A. Ghosh"],
      title="When a digital twin should decline to answer: Treatment-effect validity, positivity and calibrated abstention in generative digital twins",
-     note="Manuscript in preparation", y=2026),
+     note="Submitted to Artificial Intelligence in Medicine", y=2026),
 })
 R.update({
  "Bostrom2020": dict(kind="conf", au=["H. Bostr{\\\"o}m", "U. Johansson"], title="Mondrian conformal regressors",
