@@ -1,2 +1,47 @@
-seed 0 total 1164s
-seed 1 total 2081s
+seed 0 total 1025s
+Traceback (most recent call last):
+  File "C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_followup.py", line 172, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_followup.py", line 165, in main
+    runs.append(run_seed(recs, s, cfg))
+                ~~~~~~~~^^^^^^^^^^^^^^
+  File "C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_followup.py", line 110, in run_seed
+    s = samples_of(mdl, Xte, n)
+  File "C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_experiments.py", line 105, in samples_of
+    out.append(model.sample(torch.as_tensor(X[b:b + bs]), n_samples=n).numpy())
+               ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\torch\utils\_contextlib.py", line 158, in no_grad
+    return func(*args, **kwargs)
+  File "C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py", line 156, in sample
+    e = self.eps(y, torch.full((len(xr),), int(t)), xr)
+  File "C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py", line 138, in eps
+    return self.net(torch.cat([yt, x, self.temb(t)], -1))
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\torch\nn\modules\module.py", line 1787, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\torch\nn\modules\module.py", line 1798, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\torch\nn\modules\container.py", line 259, in forward
+    input = module(input)
+  File "C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\torch\nn\modules\module.py", line 1787, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\torch\nn\modules\module.py", line 1798, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\torch\nn\modules\normalization.py", line 228, in forward
+    return F.layer_norm(
+           ~~~~~~~~~~~~^
+        input, self.normalized_shape, self.weight, self.bias, self.eps
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\torch\nn\functional.py", line 2993, in layer_norm
+    return torch.layer_norm(
+           ~~~~~~~~~~~~~~~~^
+        input, normalized_shape, weight, bias, eps, torch.backends.cudnn.enabled
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+RuntimeError: [enforce fail at alloc_cpu.cpp:117] data. DefaultCPUAllocator: not enough memory: you tried to allocate 134217728 bytes.

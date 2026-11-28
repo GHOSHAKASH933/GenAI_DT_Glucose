@@ -171,9 +171,8 @@ tok["fig_abl"] = figure("fig9_ablation_size.png", "(a) 60-minute RMSE after remo
                         "regression and the hybrid twin are trained on a fraction of the training patients. Error bars are "
                         "bootstrap 95\\% intervals over seeds.", "fig:abl")
 TA = adv_narrative(ADV, RUNS, HY, LAT, g, h)
-# per-type (Mondrian) conformal intervals come from a second run of p1_advanced.py on the same splits,
-# which stores pooled and per-type intervals side by side
-RERUN_SRC = os.environ.get("RERUN_SRC", str(RESDIR / "paper1_advanced_rerun.json"))
+# per-type (Mondrian) conformal intervals: p1_advanced.py stores pooled and per-type intervals side by side
+RERUN_SRC = os.environ.get("RERUN_SRC", ADV_SRC)
 RR = json.load(open(RERUN_SRC))["runs"]
 assert [r["seed"] for r in RR] == [r["seed"] for r in ADV], "rerun and advanced runs must share seeds"
 from narrative_adv import mond_narrative

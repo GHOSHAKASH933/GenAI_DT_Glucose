@@ -39,8 +39,8 @@ for k, name in NAMES:
           f"{f(mean(k, 'hypo', 'auroc'), 3)} | {f(mean(k, 'hypo', 'brier'), 3)} | {f(mean(k, 'hypo', 'ece'), 3)} | "
           f"{f(mean(k, 'realism', 'energy'), 2)} | {f(lat.get(k, {}).get('latency_ms'), 2) if lat else '–'} |")
 
-# Per-type coverage, pooled vs Mondrian conformal. The first run did not store per-type intervals; the rerun on the
-# same splits (results/paper1_advanced_rerun.json) does, so the table is read from whichever file has them.
+# Per-type coverage, pooled vs Mondrian conformal. Runs made before p1_advanced.py stored per-type intervals need a
+# second run on the same splits (results/paper1_advanced_rerun.json); the table is read from whichever file has them.
 if mean("twin", "interval_mondrian", "coverage") is None and (ROOT / "results" / "paper1_advanced_rerun.json").exists():
     runs = json.load(open(ROOT / "results" / "paper1_advanced_rerun.json"))["runs"]
     print(f"\n(Per-type table from the rerun of the extended benchmark on the same {len(runs)} splits.)")
