@@ -72,6 +72,7 @@ paper1/           experiments
                       calibration analyses, ablations, training-set size
   p1_followup.py      follow-up: joint against marginal hypoglycaemia probabilities, recalibration,
                       number of DDIM sampling steps
+  p1_fedcheck.py      follow-up: centralised against federated training with the same learning-rate restarts
   merge_runs.py       merges result files from parallel processes
   latency_bench.py    latency and parameter counts on an idle CPU thread
   windowing.py        windows and patient-level splits
@@ -111,6 +112,12 @@ tests/            unit tests and a smoke test
      AUROC unchanged at 0.973.
   3. *Can the diffusion sampler be made cheaper?* Ten DDIM steps take a little over half the time of 15 and cost 0.4 mg/dL
      in RMSE. Five steps break the sampler.
+- **Federated follow-up** (`paper1/p1_fedcheck.py`, `results/paper1_fedcheck.json`, logs `paper1_fedcheck_*.log`).
+  The centralised twin was slightly worse than federated averaging for the type 2 clients (29.1 against 28.3 mg/dL).
+  Federated averaging restarts its learning-rate schedule in each of its 8 rounds, so the follow-up trained on the
+  pooled data with the same 8 rounds of 3 epochs: 28.1 mg/dL, better than federated averaging retrained in the same run
+  (28.4) and than one 24-epoch run (29.5), in 8 of 8 splits each. The gap came from the restarted schedule, not from
+  federation. The retrained federated model came within 0.11 mg/dL of the stored type 2 result in every split.
 - The paper now cites the companion study (below) where it leaves the treatment question to separate work.
 - `.gitignore` no longer hides the run logs in `results/`, and keeps the manuscript files and Overleaf zips out of the
   repository.
