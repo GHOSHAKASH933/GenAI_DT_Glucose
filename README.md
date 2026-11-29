@@ -73,6 +73,7 @@ paper1/           experiments
   p1_followup.py      follow-up: joint against marginal hypoglycaemia probabilities, recalibration,
                       number of DDIM sampling steps
   p1_fedcheck.py      follow-up: centralised against federated training with the same learning-rate restarts
+  p1_realism_check.py follow-up: where the CVAE twin's run-to-run change in energy distance comes from
   merge_runs.py       merges result files from parallel processes
   latency_bench.py    latency and parameter counts on an idle CPU thread
   windowing.py        windows and patient-level splits
@@ -118,6 +119,12 @@ tests/            unit tests and a smoke test
   pooled data with the same 8 rounds of 3 epochs: 28.1 mg/dL, better than federated averaging retrained in the same run
   (28.4) and than one 24-epoch run (29.5), in 8 of 8 splits each. The gap came from the restarted schedule, not from
   federation. The retrained federated model came within 0.11 mg/dL of the stored type 2 result in every split.
+- **Realism follow-up** (`paper1/p1_realism_check.py`, `results/paper1_realism_check.json`, logs `paper1_realism_*.log`).
+  The plain twin's energy distance had moved by 0.44 between two runs against 0.08 for the Gaussian MLP, but the
+  Gaussian MLP had been scored on the same window subset both times and the twin had not. Scored on ten subsets with
+  fresh draws, one trained twin moves by 0.46 between scorings and the Gaussian MLP by 0.26 (8 of 8 splits). Retraining
+  adds about the same for both (0.35 and 0.33), 50 epochs instead of 25 changes nothing (1.37 against 1.38), and the
+  other KL weight (0.1) is far worse (10.5). The apparent instability is mostly measurement noise.
 - The paper now cites the companion study (below) where it leaves the treatment question to separate work.
 - `.gitignore` no longer hides the run logs in `results/`, and keeps the manuscript files and Overleaf zips out of the
   repository.
