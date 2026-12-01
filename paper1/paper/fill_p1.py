@@ -184,6 +184,12 @@ FU = json.load(open(FU_SRC))["runs"]
 assert sorted(r["seed"] for r in FU) == sorted(r["seed"] for r in ADV), "follow-up and advanced runs must share seeds"
 from narrative_adv import fu_narrative
 TA.update(fu_narrative(FU))
+# history follow-up (p1_history.py): 2, 6 and 12 h of history on the same test windows
+HI_SRC = os.environ.get("HI_SRC", str(RESDIR / "paper1_history.json"))
+HI = json.load(open(HI_SRC))["runs"]
+assert [r["seed"] for r in HI] == [r["seed"] for r in ADV], "history and advanced runs must share seeds"
+from narrative_adv import hist_narrative
+TA.update(hist_narrative(HI, ADV))
 tok.update({k: v for k, v in TA.items() if isinstance(v, str)})
 tok.update({k: v for k, v in adv_framing(ADV, RUNS, HY, LAT, g, h, TA).items() if isinstance(v, str)})
 

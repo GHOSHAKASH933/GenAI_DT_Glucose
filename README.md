@@ -74,6 +74,7 @@ paper1/           experiments
                       number of DDIM sampling steps
   p1_fedcheck.py      follow-up: centralised against federated training with the same learning-rate restarts
   p1_realism_check.py follow-up: where the CVAE twin's run-to-run change in energy distance comes from
+  p1_history.py       follow-up: ridge, Gaussian MLP, GRU and Transformer with 2, 6 and 12 h of history
   merge_runs.py       merges result files from parallel processes
   latency_bench.py    latency and parameter counts on an idle CPU thread
   windowing.py        windows and patient-level splits
@@ -125,6 +126,18 @@ tests/            unit tests and a smoke test
   fresh draws, one trained twin moves by 0.46 between scorings and the Gaussian MLP by 0.26 (8 of 8 splits). Retraining
   adds about the same for both (0.35 and 0.33), 50 epochs instead of 25 changes nothing (1.37 against 1.38), and the
   other KL weight (0.1) is far worse (10.5). The apparent instability is mostly measurement noise.
+- **History follow-up** (`paper1/p1_history.py`, `results/paper1_history.json`, logs `paper1_history_*.log`).
+  Ridge regression, the Gaussian MLP, the GRU and the Transformer retrained with 2, 6 and 12 h of history, all scored
+  on the same test windows (forecast starts with 12 gap-free hours before them, about 96% of the standard test
+  windows). Ridge regression with 2 h refitted on the standard windows reproduces `paper1_advanced.json` exactly.
+  With 12 h instead of 2 h the GRU's 60-minute RMSE fell from 24.72 to 23.95 mg/dL and the Transformer's from 24.80
+  to 24.12 (8 of 8 splits each; 2.0 and 1.9 mg/dL at 120 minutes). Ridge regression gained 0.25 mg/dL and the
+  Gaussian MLP none at 60 minutes. The gain came from the type 2 patients; type 1 patients did not gain. Longer
+  history helps the sequence models, but modestly: their margin over ridge regression grew from about 0.6 to
+  about 1.1 mg/dL.
+  ```
+  python paper1/p1_history.py --start 0 --seeds 8 --out results/paper1_history.json   # about 30 minutes per seed
+  ```
 - The paper now cites the companion study (below) where it leaves the treatment question to separate work.
 - `.gitignore` no longer hides the run logs in `results/`, and keeps the manuscript files and Overleaf zips out of the
   repository.
