@@ -75,6 +75,7 @@ paper1/           experiments
   p1_fedcheck.py      follow-up: centralised against federated training with the same learning-rate restarts
   p1_realism_check.py follow-up: where the CVAE twin's run-to-run change in energy distance comes from
   p1_history.py       follow-up: ridge, Gaussian MLP, GRU and Transformer with 2, 6 and 12 h of history
+  p1_crossfit.py      follow-up: hybrid generators trained on in-sample or cross-fitted residuals of their base
   merge_runs.py       merges result files from parallel processes
   latency_bench.py    latency and parameter counts on an idle CPU thread
   windowing.py        windows and patient-level splits
@@ -137,6 +138,19 @@ tests/            unit tests and a smoke test
   about 1.1 mg/dL.
   ```
   python paper1/p1_history.py --start 0 --seeds 8 --out results/paper1_history.json   # about 30 minutes per seed
+  ```
+- **Cross-fit follow-up** (`paper1/p1_crossfit.py`, `results/paper1_crossfit.json`, logs `paper1_crossfit_*.log`).
+  The generators of the four hybrids (ridge or Transformer base, CVAE or diffusion generator) trained on in-sample
+  residuals of the base, as in the main runs, or on cross-fitted residuals (base refitted on 4 of 5 patient groups,
+  residuals taken on the fifth). The in-sample arm reproduces `paper1_advanced.json` (three hybrids exactly, the
+  ridge + CVAE hybrid to within 0.05 mg/dL). In-sample residuals understate the test error little for ridge
+  (60-minute residual RMSE 24.81 in-sample, 25.05 cross-fitted, 25.39 on test patients) and more for the Transformer
+  (23.60, 24.57, 24.83). Cross-fitting raised raw 90% coverage of the Transformer hybrids from 0.828 to 0.840 (CVAE)
+  and 0.820 to 0.832 (diffusion), 8 of 8 splits, and lowered their interval scores; the ridge hybrids changed by
+  0.003 at most. RMSE and conformal coverage did not change. So in-sample residuals explain under a fifth of the
+  hybrids' under-coverage; the rest comes from the generators.
+  ```
+  python paper1/p1_crossfit.py --start 0 --seeds 8 --out results/paper1_crossfit.json   # about 25 minutes per seed
   ```
 - The paper now cites the companion study (below) where it leaves the treatment question to separate work.
 - `.gitignore` no longer hides the run logs in `results/`, and keeps the manuscript files and Overleaf zips out of the

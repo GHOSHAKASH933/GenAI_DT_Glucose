@@ -214,6 +214,8 @@ def bibliography(tex, style="mdpi"):
 
 # ---- added for the extended Paper 1 benchmark (transformer, diffusion, quantile and calibration references)
 R.update({
+ "Wolpert1992": dict(kind="article", au=["D.H. Wolpert"], title="Stacked generalization", j="Neural Netw.", y=1992, v="5", n="2",
+     p="241--259", doi="10.1016/S0893-6080(05)80023-1"),
  "Vaswani2017": dict(kind="conf", au=["A. Vaswani", "N. Shazeer", "N. Parmar", "J. Uszkoreit", "L. Jones", "A.N. Gomez", "\\L. Kaiser", "I. Polosukhin"],
      title="Attention is all you need", bt="Advances in Neural Information Processing Systems 30 (NeurIPS 2017)", y=2017, p="5998--6008"),
  "Ho2020": dict(kind="conf", au=["J. Ho", "A. Jain", "P. Abbeel"],
