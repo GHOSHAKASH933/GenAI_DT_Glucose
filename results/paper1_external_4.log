@@ -1,0 +1,682 @@
+HUPA-UCM patients 19
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+  seed 4 within   ridge                 0.1s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+  seed 4 within   gru                  36.6s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:262: RuntimeWarning: Mean of empty slice
+  out["prob"][f"crps_60_{dt}"] = float(c[Tte == dt].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:173: RuntimeWarning: Mean of empty slice
+  out[f"coverage_{dt}"] = float(cov[mk].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:174: RuntimeWarning: Mean of empty slice
+  out[f"interval_score_{dt}"] = float(score[mk].mean())
+  seed 4 within   gauss_mlp             7.5s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:262: RuntimeWarning: Mean of empty slice
+  out["prob"][f"crps_60_{dt}"] = float(c[Tte == dt].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:173: RuntimeWarning: Mean of empty slice
+  out[f"coverage_{dt}"] = float(cov[mk].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:174: RuntimeWarning: Mean of empty slice
+  out[f"interval_score_{dt}"] = float(score[mk].mean())
+  seed 4 within   transformer          73.9s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:173: RuntimeWarning: Mean of empty slice
+  out[f"coverage_{dt}"] = float(cov[mk].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:174: RuntimeWarning: Mean of empty slice
+  out[f"interval_score_{dt}"] = float(score[mk].mean())
+  seed 4 within   cqr                   7.1s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:262: RuntimeWarning: Mean of empty slice
+  out["prob"][f"crps_60_{dt}"] = float(c[Tte == dt].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:173: RuntimeWarning: Mean of empty slice
+  out[f"coverage_{dt}"] = float(cov[mk].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:174: RuntimeWarning: Mean of empty slice
+  out[f"interval_score_{dt}"] = float(score[mk].mean())
+  seed 4 within   twin                 11.6s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:262: RuntimeWarning: Mean of empty slice
+  out["prob"][f"crps_60_{dt}"] = float(c[Tte == dt].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:173: RuntimeWarning: Mean of empty slice
+  out[f"coverage_{dt}"] = float(cov[mk].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:174: RuntimeWarning: Mean of empty slice
+  out[f"interval_score_{dt}"] = float(score[mk].mean())
+  seed 4 within   hybrid               11.0s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:262: RuntimeWarning: Mean of empty slice
+  out["prob"][f"crps_60_{dt}"] = float(c[Tte == dt].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:173: RuntimeWarning: Mean of empty slice
+  out[f"coverage_{dt}"] = float(cov[mk].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:174: RuntimeWarning: Mean of empty slice
+  out[f"interval_score_{dt}"] = float(score[mk].mean())
+  seed 4 within   diffusion            40.7s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:262: RuntimeWarning: Mean of empty slice
+  out["prob"][f"crps_60_{dt}"] = float(c[Tte == dt].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:173: RuntimeWarning: Mean of empty slice
+  out[f"coverage_{dt}"] = float(cov[mk].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:174: RuntimeWarning: Mean of empty slice
+  out[f"interval_score_{dt}"] = float(score[mk].mean())
+  seed 4 within   hybrid_diffusion     33.2s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:262: RuntimeWarning: Mean of empty slice
+  out["prob"][f"crps_60_{dt}"] = float(c[Tte == dt].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:173: RuntimeWarning: Mean of empty slice
+  out[f"coverage_{dt}"] = float(cov[mk].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:174: RuntimeWarning: Mean of empty slice
+  out[f"interval_score_{dt}"] = float(score[mk].mean())
+  seed 4 within   tf_cvae              10.1s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:262: RuntimeWarning: Mean of empty slice
+  out["prob"][f"crps_60_{dt}"] = float(c[Tte == dt].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:173: RuntimeWarning: Mean of empty slice
+  out[f"coverage_{dt}"] = float(cov[mk].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:174: RuntimeWarning: Mean of empty slice
+  out[f"interval_score_{dt}"] = float(score[mk].mean())
+  seed 4 within   tf_diffusion         38.0s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+  seed 4 transfer ridge                 0.1s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:262: RuntimeWarning: Mean of empty slice
+  out["prob"][f"crps_60_{dt}"] = float(c[Tte == dt].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:173: RuntimeWarning: Mean of empty slice
+  out[f"coverage_{dt}"] = float(cov[mk].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:174: RuntimeWarning: Mean of empty slice
+  out[f"interval_score_{dt}"] = float(score[mk].mean())
+  seed 4 transfer transformer         270.4s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:262: RuntimeWarning: Mean of empty slice
+  out["prob"][f"crps_60_{dt}"] = float(c[Tte == dt].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:173: RuntimeWarning: Mean of empty slice
+  out[f"coverage_{dt}"] = float(cov[mk].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:174: RuntimeWarning: Mean of empty slice
+  out[f"interval_score_{dt}"] = float(score[mk].mean())
+  seed 4 transfer hybrid               39.4s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:262: RuntimeWarning: Mean of empty slice
+  out["prob"][f"crps_60_{dt}"] = float(c[Tte == dt].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:173: RuntimeWarning: Mean of empty slice
+  out[f"coverage_{dt}"] = float(cov[mk].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:174: RuntimeWarning: Mean of empty slice
+  out[f"interval_score_{dt}"] = float(score[mk].mean())
+  seed 4 transfer diffusion            58.7s
+seed 4 done in 642s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+  seed 5 within   ridge                 0.0s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+  seed 5 within   gru                   8.4s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:262: RuntimeWarning: Mean of empty slice
+  out["prob"][f"crps_60_{dt}"] = float(c[Tte == dt].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:173: RuntimeWarning: Mean of empty slice
+  out[f"coverage_{dt}"] = float(cov[mk].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:174: RuntimeWarning: Mean of empty slice
+  out[f"interval_score_{dt}"] = float(score[mk].mean())
+  seed 5 within   gauss_mlp             2.6s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:262: RuntimeWarning: Mean of empty slice
+  out["prob"][f"crps_60_{dt}"] = float(c[Tte == dt].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:173: RuntimeWarning: Mean of empty slice
+  out[f"coverage_{dt}"] = float(cov[mk].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:174: RuntimeWarning: Mean of empty slice
+  out[f"interval_score_{dt}"] = float(score[mk].mean())
+  seed 5 within   transformer          30.2s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:173: RuntimeWarning: Mean of empty slice
+  out[f"coverage_{dt}"] = float(cov[mk].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:174: RuntimeWarning: Mean of empty slice
+  out[f"interval_score_{dt}"] = float(score[mk].mean())
+  seed 5 within   cqr                   5.2s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:262: RuntimeWarning: Mean of empty slice
+  out["prob"][f"crps_60_{dt}"] = float(c[Tte == dt].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:173: RuntimeWarning: Mean of empty slice
+  out[f"coverage_{dt}"] = float(cov[mk].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:174: RuntimeWarning: Mean of empty slice
+  out[f"interval_score_{dt}"] = float(score[mk].mean())
+  seed 5 within   twin                  8.0s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:262: RuntimeWarning: Mean of empty slice
+  out["prob"][f"crps_60_{dt}"] = float(c[Tte == dt].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:173: RuntimeWarning: Mean of empty slice
+  out[f"coverage_{dt}"] = float(cov[mk].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:174: RuntimeWarning: Mean of empty slice
+  out[f"interval_score_{dt}"] = float(score[mk].mean())
+  seed 5 within   hybrid                7.5s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:262: RuntimeWarning: Mean of empty slice
+  out["prob"][f"crps_60_{dt}"] = float(c[Tte == dt].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:173: RuntimeWarning: Mean of empty slice
+  out[f"coverage_{dt}"] = float(cov[mk].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:174: RuntimeWarning: Mean of empty slice
+  out[f"interval_score_{dt}"] = float(score[mk].mean())
+  seed 5 within   diffusion            21.3s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:262: RuntimeWarning: Mean of empty slice
+  out["prob"][f"crps_60_{dt}"] = float(c[Tte == dt].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:173: RuntimeWarning: Mean of empty slice
+  out[f"coverage_{dt}"] = float(cov[mk].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:174: RuntimeWarning: Mean of empty slice
+  out[f"interval_score_{dt}"] = float(score[mk].mean())
+  seed 5 within   hybrid_diffusion     21.3s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:262: RuntimeWarning: Mean of empty slice
+  out["prob"][f"crps_60_{dt}"] = float(c[Tte == dt].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:173: RuntimeWarning: Mean of empty slice
+  out[f"coverage_{dt}"] = float(cov[mk].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:174: RuntimeWarning: Mean of empty slice
+  out[f"interval_score_{dt}"] = float(score[mk].mean())
+  seed 5 within   tf_cvae               7.4s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:262: RuntimeWarning: Mean of empty slice
+  out["prob"][f"crps_60_{dt}"] = float(c[Tte == dt].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:173: RuntimeWarning: Mean of empty slice
+  out[f"coverage_{dt}"] = float(cov[mk].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:174: RuntimeWarning: Mean of empty slice
+  out[f"interval_score_{dt}"] = float(score[mk].mean())
+  seed 5 within   tf_diffusion         23.0s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+  seed 5 transfer ridge                 0.0s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:262: RuntimeWarning: Mean of empty slice
+  out["prob"][f"crps_60_{dt}"] = float(c[Tte == dt].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:173: RuntimeWarning: Mean of empty slice
+  out[f"coverage_{dt}"] = float(cov[mk].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:174: RuntimeWarning: Mean of empty slice
+  out[f"interval_score_{dt}"] = float(score[mk].mean())
+  seed 5 transfer transformer         210.7s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:262: RuntimeWarning: Mean of empty slice
+  out["prob"][f"crps_60_{dt}"] = float(c[Tte == dt].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:173: RuntimeWarning: Mean of empty slice
+  out[f"coverage_{dt}"] = float(cov[mk].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:174: RuntimeWarning: Mean of empty slice
+  out[f"interval_score_{dt}"] = float(score[mk].mean())
+  seed 5 transfer hybrid               41.9s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:262: RuntimeWarning: Mean of empty slice
+  out["prob"][f"crps_60_{dt}"] = float(c[Tte == dt].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:173: RuntimeWarning: Mean of empty slice
+  out[f"coverage_{dt}"] = float(cov[mk].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:174: RuntimeWarning: Mean of empty slice
+  out[f"interval_score_{dt}"] = float(score[mk].mean())
+  seed 5 transfer diffusion            67.7s
+seed 5 done in 458s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+  seed 6 within   ridge                 0.0s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+  seed 6 within   gru                   9.4s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:262: RuntimeWarning: Mean of empty slice
+  out["prob"][f"crps_60_{dt}"] = float(c[Tte == dt].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:173: RuntimeWarning: Mean of empty slice
+  out[f"coverage_{dt}"] = float(cov[mk].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:174: RuntimeWarning: Mean of empty slice
+  out[f"interval_score_{dt}"] = float(score[mk].mean())
+  seed 6 within   gauss_mlp             2.8s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:262: RuntimeWarning: Mean of empty slice
+  out["prob"][f"crps_60_{dt}"] = float(c[Tte == dt].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:173: RuntimeWarning: Mean of empty slice
+  out[f"coverage_{dt}"] = float(cov[mk].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:174: RuntimeWarning: Mean of empty slice
+  out[f"interval_score_{dt}"] = float(score[mk].mean())
+  seed 6 within   transformer          35.3s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:173: RuntimeWarning: Mean of empty slice
+  out[f"coverage_{dt}"] = float(cov[mk].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:174: RuntimeWarning: Mean of empty slice
+  out[f"interval_score_{dt}"] = float(score[mk].mean())
+  seed 6 within   cqr                   3.9s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:262: RuntimeWarning: Mean of empty slice
+  out["prob"][f"crps_60_{dt}"] = float(c[Tte == dt].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:173: RuntimeWarning: Mean of empty slice
+  out[f"coverage_{dt}"] = float(cov[mk].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:174: RuntimeWarning: Mean of empty slice
+  out[f"interval_score_{dt}"] = float(score[mk].mean())
+  seed 6 within   twin                  6.4s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:262: RuntimeWarning: Mean of empty slice
+  out["prob"][f"crps_60_{dt}"] = float(c[Tte == dt].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:173: RuntimeWarning: Mean of empty slice
+  out[f"coverage_{dt}"] = float(cov[mk].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:174: RuntimeWarning: Mean of empty slice
+  out[f"interval_score_{dt}"] = float(score[mk].mean())
+  seed 6 within   hybrid                6.7s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:262: RuntimeWarning: Mean of empty slice
+  out["prob"][f"crps_60_{dt}"] = float(c[Tte == dt].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:173: RuntimeWarning: Mean of empty slice
+  out[f"coverage_{dt}"] = float(cov[mk].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:174: RuntimeWarning: Mean of empty slice
+  out[f"interval_score_{dt}"] = float(score[mk].mean())
+  seed 6 within   diffusion            18.8s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:262: RuntimeWarning: Mean of empty slice
+  out["prob"][f"crps_60_{dt}"] = float(c[Tte == dt].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:173: RuntimeWarning: Mean of empty slice
+  out[f"coverage_{dt}"] = float(cov[mk].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:174: RuntimeWarning: Mean of empty slice
+  out[f"interval_score_{dt}"] = float(score[mk].mean())
+  seed 6 within   hybrid_diffusion     16.7s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:262: RuntimeWarning: Mean of empty slice
+  out["prob"][f"crps_60_{dt}"] = float(c[Tte == dt].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:173: RuntimeWarning: Mean of empty slice
+  out[f"coverage_{dt}"] = float(cov[mk].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:174: RuntimeWarning: Mean of empty slice
+  out[f"interval_score_{dt}"] = float(score[mk].mean())
+  seed 6 within   tf_cvae               7.9s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:262: RuntimeWarning: Mean of empty slice
+  out["prob"][f"crps_60_{dt}"] = float(c[Tte == dt].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:173: RuntimeWarning: Mean of empty slice
+  out[f"coverage_{dt}"] = float(cov[mk].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:174: RuntimeWarning: Mean of empty slice
+  out[f"interval_score_{dt}"] = float(score[mk].mean())
+  seed 6 within   tf_diffusion         19.9s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+  seed 6 transfer ridge                 0.0s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:262: RuntimeWarning: Mean of empty slice
+  out["prob"][f"crps_60_{dt}"] = float(c[Tte == dt].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:173: RuntimeWarning: Mean of empty slice
+  out[f"coverage_{dt}"] = float(cov[mk].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:174: RuntimeWarning: Mean of empty slice
+  out[f"interval_score_{dt}"] = float(score[mk].mean())
+  seed 6 transfer transformer         194.2s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:262: RuntimeWarning: Mean of empty slice
+  out["prob"][f"crps_60_{dt}"] = float(c[Tte == dt].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:173: RuntimeWarning: Mean of empty slice
+  out[f"coverage_{dt}"] = float(cov[mk].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:174: RuntimeWarning: Mean of empty slice
+  out[f"interval_score_{dt}"] = float(score[mk].mean())
+  seed 6 transfer hybrid               39.5s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:262: RuntimeWarning: Mean of empty slice
+  out["prob"][f"crps_60_{dt}"] = float(c[Tte == dt].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:173: RuntimeWarning: Mean of empty slice
+  out[f"coverage_{dt}"] = float(cov[mk].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:174: RuntimeWarning: Mean of empty slice
+  out[f"interval_score_{dt}"] = float(score[mk].mean())
+  seed 6 transfer diffusion            34.9s
+seed 6 done in 399s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+  seed 7 within   ridge                 0.0s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+  seed 7 within   gru                   8.3s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:262: RuntimeWarning: Mean of empty slice
+  out["prob"][f"crps_60_{dt}"] = float(c[Tte == dt].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:173: RuntimeWarning: Mean of empty slice
+  out[f"coverage_{dt}"] = float(cov[mk].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:174: RuntimeWarning: Mean of empty slice
+  out[f"interval_score_{dt}"] = float(score[mk].mean())
+  seed 7 within   gauss_mlp             2.4s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:262: RuntimeWarning: Mean of empty slice
+  out["prob"][f"crps_60_{dt}"] = float(c[Tte == dt].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:173: RuntimeWarning: Mean of empty slice
+  out[f"coverage_{dt}"] = float(cov[mk].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:174: RuntimeWarning: Mean of empty slice
+  out[f"interval_score_{dt}"] = float(score[mk].mean())
+  seed 7 within   transformer          28.7s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:173: RuntimeWarning: Mean of empty slice
+  out[f"coverage_{dt}"] = float(cov[mk].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:174: RuntimeWarning: Mean of empty slice
+  out[f"interval_score_{dt}"] = float(score[mk].mean())
+  seed 7 within   cqr                   2.9s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:262: RuntimeWarning: Mean of empty slice
+  out["prob"][f"crps_60_{dt}"] = float(c[Tte == dt].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:173: RuntimeWarning: Mean of empty slice
+  out[f"coverage_{dt}"] = float(cov[mk].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:174: RuntimeWarning: Mean of empty slice
+  out[f"interval_score_{dt}"] = float(score[mk].mean())
+  seed 7 within   twin                  6.6s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:262: RuntimeWarning: Mean of empty slice
+  out["prob"][f"crps_60_{dt}"] = float(c[Tte == dt].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:173: RuntimeWarning: Mean of empty slice
+  out[f"coverage_{dt}"] = float(cov[mk].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:174: RuntimeWarning: Mean of empty slice
+  out[f"interval_score_{dt}"] = float(score[mk].mean())
+  seed 7 within   hybrid                4.1s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:262: RuntimeWarning: Mean of empty slice
+  out["prob"][f"crps_60_{dt}"] = float(c[Tte == dt].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:173: RuntimeWarning: Mean of empty slice
+  out[f"coverage_{dt}"] = float(cov[mk].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:174: RuntimeWarning: Mean of empty slice
+  out[f"interval_score_{dt}"] = float(score[mk].mean())
+  seed 7 within   diffusion            11.8s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:262: RuntimeWarning: Mean of empty slice
+  out["prob"][f"crps_60_{dt}"] = float(c[Tte == dt].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:173: RuntimeWarning: Mean of empty slice
+  out[f"coverage_{dt}"] = float(cov[mk].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:174: RuntimeWarning: Mean of empty slice
+  out[f"interval_score_{dt}"] = float(score[mk].mean())
+  seed 7 within   hybrid_diffusion     11.3s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:262: RuntimeWarning: Mean of empty slice
+  out["prob"][f"crps_60_{dt}"] = float(c[Tte == dt].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:173: RuntimeWarning: Mean of empty slice
+  out[f"coverage_{dt}"] = float(cov[mk].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:174: RuntimeWarning: Mean of empty slice
+  out[f"interval_score_{dt}"] = float(score[mk].mean())
+  seed 7 within   tf_cvae               3.4s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:262: RuntimeWarning: Mean of empty slice
+  out["prob"][f"crps_60_{dt}"] = float(c[Tte == dt].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:173: RuntimeWarning: Mean of empty slice
+  out[f"coverage_{dt}"] = float(cov[mk].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:174: RuntimeWarning: Mean of empty slice
+  out[f"interval_score_{dt}"] = float(score[mk].mean())
+  seed 7 within   tf_diffusion         13.4s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+  seed 7 transfer ridge                 0.0s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:262: RuntimeWarning: Mean of empty slice
+  out["prob"][f"crps_60_{dt}"] = float(c[Tte == dt].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:173: RuntimeWarning: Mean of empty slice
+  out[f"coverage_{dt}"] = float(cov[mk].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:174: RuntimeWarning: Mean of empty slice
+  out[f"interval_score_{dt}"] = float(score[mk].mean())
+  seed 7 transfer transformer         141.8s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:262: RuntimeWarning: Mean of empty slice
+  out["prob"][f"crps_60_{dt}"] = float(c[Tte == dt].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:173: RuntimeWarning: Mean of empty slice
+  out[f"coverage_{dt}"] = float(cov[mk].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:174: RuntimeWarning: Mean of empty slice
+  out[f"interval_score_{dt}"] = float(score[mk].mean())
+  seed 7 transfer hybrid               26.8s
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:234: RuntimeWarning: Mean of empty slice
+  out[f"rmse_60_{dt}"] = float(np.sqrt((e[mk] ** 2).mean()))
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:262: RuntimeWarning: Mean of empty slice
+  out["prob"][f"crps_60_{dt}"] = float(c[Tte == dt].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:173: RuntimeWarning: Mean of empty slice
+  out[f"coverage_{dt}"] = float(cov[mk].mean())
+C:\Users\ghosh\repos\GenAI_DT_Glucose\paper1\p1_advanced.py:174: RuntimeWarning: Mean of empty slice
+  out[f"interval_score_{dt}"] = float(score[mk].mean())
+  seed 7 transfer diffusion            37.5s
+seed 7 done in 300s
+wrote H:/GenAI_DT_reruns/paper1_external/external_4.json

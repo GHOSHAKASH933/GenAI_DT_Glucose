@@ -196,6 +196,12 @@ CF = json.load(open(CF_SRC))["runs"]
 assert [r["seed"] for r in CF] == [r["seed"] for r in ADV], "cross-fit and advanced runs must share seeds"
 from narrative_adv import crossfit_narrative
 TA.update(crossfit_narrative(CF, ADV))
+# external validation (p1_external.py) on the HUPA-UCM cohort; hupa_cohort.json holds aggregate cohort statistics
+EX_SRC = os.environ.get("EX_SRC", str(RESDIR / "paper1_external.json"))
+EX = json.load(open(EX_SRC))["runs"]
+assert [r["seed"] for r in EX] == [r["seed"] for r in ADV], "external and advanced runs must share seeds"
+from narrative_adv import ext_narrative
+TA.update(ext_narrative(EX, ADV, json.load(open(RESDIR / "hupa_cohort.json"))))
 tok.update({k: v for k, v in TA.items() if isinstance(v, str)})
 tok.update({k: v for k, v in adv_framing(ADV, RUNS, HY, LAT, g, h, TA).items() if isinstance(v, str)})
 

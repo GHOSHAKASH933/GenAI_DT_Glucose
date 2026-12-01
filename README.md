@@ -76,6 +76,7 @@ paper1/           experiments
   p1_realism_check.py follow-up: where the CVAE twin's run-to-run change in energy distance comes from
   p1_history.py       follow-up: ridge, Gaussian MLP, GRU and Transformer with 2, 6 and 12 h of history
   p1_crossfit.py      follow-up: hybrid generators trained on in-sample or cross-fitted residuals of their base
+  p1_external.py      external validation on the HUPA-UCM cohort (retrained and Shanghai-trained models)
   merge_runs.py       merges result files from parallel processes
   latency_bench.py    latency and parameter counts on an idle CPU thread
   windowing.py        windows and patient-level splits
@@ -151,6 +152,20 @@ tests/            unit tests and a smoke test
   hybrids' under-coverage; the rest comes from the generators.
   ```
   python paper1/p1_crossfit.py --start 0 --seeds 8 --out results/paper1_crossfit.json   # about 25 minutes per seed
+  ```
+- **External validation on a second cohort** (`paper1/p1_external.py`, `realdata/hupa.py`, `results/paper1_external.json`,
+  `results/hupa_cohort.json`, logs `paper1_external_*.log`). HUPA-UCM (Mendeley Data, CC BY 4.0; see `data/README.md`):
+  19 of 25 adults with type 1 diabetes after the loader's exclusions, first 14 days each, same 8 seeds, four test
+  patients per split. The eleven models retrained on HUPA with the Shanghai recipe (KL weight fixed at 0.5) are harder
+  pressed (ridge 37.2 mg/dL at 60 minutes against 25.4 on Shanghai), but the findings replicate: the ten models other
+  than the plain CVAE lie within 0.8 mg/dL, the GRU is best (8/8 splits ahead of ridge), the CVAE twin is 4.7 mg/dL
+  behind (8/8), the ranking correlates with Shanghai (Spearman 0.71), diffusion samples are again the most realistic and
+  give the best raw hypoglycaemia probabilities. Ridge, the Transformer, the hybrid and the diffusion twin trained on
+  Shanghai and applied unchanged lose 0.05 to 0.9 mg/dL, but the raw coverage of the generative ones falls to 0.69 to
+  0.80; conformal margins from four local validation patients restore about 0.92.
+  ```
+  python paper1/p1_external.py --seeds 0-7 --out results/paper1_external.json   # about 8 minutes per seed
+  python realdata/hupa.py data --json > results/hupa_cohort.json
   ```
 - The paper now cites the companion study (below) where it leaves the treatment question to separate work.
 - `.gitignore` no longer hides the run logs in `results/`, and keeps the manuscript files and Overleaf zips out of the

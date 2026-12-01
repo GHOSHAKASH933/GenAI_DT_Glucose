@@ -214,6 +214,10 @@ def bibliography(tex, style="mdpi"):
 
 # ---- added for the extended Paper 1 benchmark (transformer, diffusion, quantile and calibration references)
 R.update({
+ "Hidalgo2024": dict(kind="article", au=["J.I. Hidalgo", "J. Alvarado", "M. Botella", "A. Aramendi", "J.M. Velasco", "O. Garnica"],
+     title="HUPA-UCM diabetes dataset", j="Data Brief", y=2024, v="55", n="", p="110559", doi="10.1016/j.dib.2024.110559"),
+ "Hidalgo2024data": dict(kind="data", au=["J.I. Hidalgo", "J. Alvarado", "M. Botella", "A. Aramendi", "J.M. Velasco", "O. Garnica"],
+     title="HUPA-UCM diabetes dataset, version 1", pub="Mendeley Data", y=2024, url="https://doi.org/10.17632/3hbcscwz44.1"),
  "Wolpert1992": dict(kind="article", au=["D.H. Wolpert"], title="Stacked generalization", j="Neural Netw.", y=1992, v="5", n="2",
      p="241--259", doi="10.1016/S0893-6080(05)80023-1"),
  "Vaswani2017": dict(kind="conf", au=["A. Vaswani", "N. Shazeer", "N. Parmar", "J. Uszkoreit", "L. Jones", "A.N. Gomez", "\\L. Kaiser", "I. Polosukhin"],
