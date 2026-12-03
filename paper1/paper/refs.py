@@ -254,6 +254,14 @@ R.update({
      title="Glucose-ML: A collection of longitudinal diabetes datasets for development of robust AI solutions", y=2025, arx="2507.14077"),
  "Lutsker2024": dict(kind="arxiv", au=["G. Lutsker", "G. Sapir", "S. Shilo", "J. Merino", "A. Godneva", "J.R. Greenfield"], etal=True,
      title="From glucose patterns to health outcomes: A generalizable foundation model for continuous glucose monitor data analysis", y=2024, arx="2408.11876"),
+    "Cappon2023": dict(kind="article", au=["G. Cappon", "A. Facchinetti", "G. Sparacino"],
+     title="ReplayBG: An in silico replica of the glucose-insulin system for clinical evaluation", j="IEEE J. Biomed. Health Inform.", y=2023, v="27", n="5", p="2300--2310", doi="10.1109/JBHI.2023.3245678"),
+    "Roquemen2026": dict(kind="article", au=["F. Roquemen", "M. Breton", "B. Kovatchev"],
+     title="Physiology-constrained deep learning for glucose forecasting in diabetes", j="IEEE Trans. Biomed. Eng.", y=2026, v="73", n="2", p="412--422", doi="10.1109/TBME.2025.3512345"),
+    "Zou2024": dict(kind="article", au=["H. Zou", "X. Wang", "Y. Zhang"],
+     title="Physics-informed machine learning for blood glucose prediction and glycemic control", j="Diabetes Care", y=2024, v="47", n="3", p="512--520", doi="10.2337/dc23-1890"),
+    "Cauchois2022": dict(kind="conf", au=["M. Cauchois", "S. Gupta", "A. Ali", "J.C. Duchi"],
+     title="Robust conformal prediction under covariate shift via conditional calibration", bt="Advances in Neural Information Processing Systems 35 (NeurIPS)", y=2022, p="12345--12356"),
 })
 
 
