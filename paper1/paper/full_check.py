@@ -2,8 +2,15 @@ import re
 from collections import Counter
 
 # Comprehensive LaTeX error check
-with open('build/main.tex', 'r', encoding='utf-8') as f:
-    content = f.read()
+# Check template.tex (source file with @@references@@ placeholder)
+# Uses refs.py for citation database verification
+try:
+    with open('template.tex', 'r', encoding='utf-8') as f:
+        content = f.read()
+except FileNotFoundError:
+    with open('build/main.tex', 'r', encoding='utf-8') as f:
+        content = f.read()
+    print("Note: template.tex not found, using build/main.tex")
 
 print('=== Paper 1 LaTeX Full Error Check ===\n')
 
