@@ -81,10 +81,11 @@ else:
 
 print('\n=== Citation Verification for Trending References ===')
 
-# Check for specific trending references
-trending_refs = ['Ansari2024', 'Lutsker2024', 'Prioleau2025', 'Karagoz2025',
-                 'Cappon2023', 'Roquemen2026', 'Zou2024', 'Cauchois2022',
-                 'Angelopoulos2023', 'Zhang2024', 'Piao2024', 'Gibbs2021']
+# Check for specific trending references (updated with correct key names)
+trending_refs = ['Ansari2024', 'Gluformer2025', 'Prioleau2025', 'Karagoz2025',
+                 'Cappon2023', 'Cappon2025', 'Roquemen2026', 'Zou2024', 'Cauchois2022',
+                 'Angelopoulos2023conformalpid', 'Zhang2024privacy', 'Piao2024', 'Piao2024federated',
+                 'Gibbs2021', 'Gibbs2023']
 
 found_refs = [r for r in trending_refs if r in bibitems]
 missing_refs = [r for r in trending_refs if r not in bibitems]

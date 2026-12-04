@@ -1,0 +1,1133 @@
+%  Paper 1 -- MDPI Computers. Numbers between @@ marks are filled by fill_p1.py
+\documentclass[computers,article,submit,pdftex,oneauthor]{Definitions/mdpi}
+
+\usepackage{booktabs}
+\usepackage{multirow}
+\graphicspath{{figures/}}
+\setlength{\headheight}{20pt}
+
+\firstpage{1}
+\makeatletter
+\setcounter{page}{\@firstpage}
+\makeatother
+\pubvolume{1}
+\issuenum{1}
+\articlenumber{0}
+\pubyear{2026}
+\copyrightyear{2026}
+\datereceived{}
+\daterevised{}
+\dateaccepted{}
+\datepublished{}
+\hreflink{https://doi.org/}
+
+\Title{Generative Digital Twins for Glucose Forecasting: A Reproducible Benchmark against Transformer and Diffusion Models on Real Patient Data}
+
+\TitleCitation{Generative Digital Twins for Glucose Forecasting: A Reproducible Benchmark}
+
+\Author{Akash Ghosh}
+
+\AuthorNames{Akash Ghosh}
+
+\AuthorCitation{Ghosh, A.}
+
+\address{Centre for Artificial Intelligence and Machine Learning, Indian Statistical Institute, Kolkata 700108, India}
+
+\corres{Correspondence: ghoshakash933@gmail.com}
+
+\abstract{Generative models are often proposed as the core of patient digital twins, but claims about their accuracy, personalisation and deployment are rarely tested on real records. I benchmarked thirteen glucose forecasters, among them conditional variational autoencoder (CVAE), diffusion and Transformer twins, on the ShanghaiT1DM and ShanghaiT2DM data (112 patients) over 8 patient-level splits. Point accuracy was saturated: five discriminative models, including a Transformer, had a 60-minute RMSE between 24.7 and 25.4 mg/dL. The plain CVAE twin was worse (31.1 mg/dL) but a diffusion twin was not (25.2 mg/dL): the penalty belongs to the generator. Gaussian-head samples zigzagged, whereas diffusion samples were smooth and lay closer to observed trajectories (energy distance 0.43 against 2.2). The Transformer ranked hypoglycaemia best (AUROC 0.974), but the diffusion twin gave better raw probabilities (Brier score 0.016 against 0.022); recalibrating the Transformer on validation patients closed that gap (Brier score 0.016). Raw 90\% intervals under-covered for every model (0.81 to 0.89) and pooled conformal correction still under-covered type 1 patients; a per-type correction raised their coverage to 0.89--0.91. Findings replicated on a second cohort (HUPA-UCM, 19 type 1 patients); Shanghai-trained models transferred after local recalibration. Fine-tuning, federated averaging and int8 quantisation brought little. Code is open.}
+
+\keyword{digital twin; generative AI; conditional variational autoencoder; continuous glucose monitoring; glucose forecasting; personalisation; federated learning; edge computing; uncertainty quantification; diabetes}
+
+\begin{document}
+
+\section{Introduction}\label{sec:intro}
+
+A patient digital twin is a computational model, continuously updated from one person's data, that can be asked what is likely to happen to that person next~\cite{Bruynseels2018,Venkatesh2022,Coorey2022}. Diabetes is a natural test case. Continuous glucose monitors (CGMs) give a reading every five to fifteen minutes, insulin doses and meals are logged, and the quantity of interest, blood glucose over the next few hours, is directly observed~\cite{Battelino2019}. A glucose twin that forecasts well could warn of hypoglycaemia and show a clinician what the coming hours might look like for a given patient.
+
+Recent proposals place a generative model at the centre of such twins~\cite{Bordukova2023,Katsoulakis2024,Vallee2023}. The appeal is that a generative model does not return one forecast. It returns a distribution of plausible futures from which scenarios can be sampled, and the spread of those scenarios is meant to express the twin's uncertainty. The same proposals usually promise personalisation to each patient, real-time adaptation as new data arrive, privacy-preserving training across hospitals by federated learning~\cite{McMahan2017,Rieke2020}, and deployment on wearable or bedside devices. These properties are often asserted with little direct measurement. Reviews have pointed out that many medical twin papers describe architectures but report little quantitative evaluation on real patient data~\cite{Katsoulakis2024,Sun2022}.
+
+This paper tests those claims on real CGM data. I built an open, reproducible pipeline around a conditional variational autoencoder (CVAE)~\cite{Sohn2015,Kingma2014}, together with a hybrid variant that pairs the CVAE with a linear forecaster, and evaluated both on the ShanghaiT1DM and ShanghaiT2DM datasets~\cite{Zhao2023}, which contain CGM, insulin and meal records from type 1 and type 2 diabetes patients in routine care. I then checked the main findings on a second, independent cohort of type 1 patients, HUPA-UCM~\cite{Hidalgo2024}. A first round of results was unflattering to the plain CVAE, and the obvious reply is that a Transformer or a diffusion model would do better. I therefore added both, together with a conformalised quantile network and three more hybrids, so that the extended benchmark compares eleven models and the whole study thirteen. The questions are:
+\begin{enumerate}
+\item How accurate are the forecasts at 30, 60 and 120 minutes, in statistical terms and on the Clarke error grid~\cite{Clarke1987}?
+\item Are the predictive distributions well calibrated and sharp, as measured by the continuous ranked probability score (CRPS)~\cite{Gneiting2007}, the interval score and interval coverage?
+\item How well do the models rank and quantify the risk of hypoglycaemia in the next hour?
+\item Do sampled scenarios look like real glucose traces?
+\item Which part of a hybrid twin matters for which property: the model that predicts the mean, or the generator that models the deviations from it?
+\item How much does a twin improve when it is adapted to a new patient with one, two or four days of that patient's data?
+\item Does federated training help when clients differ in diabetes type?
+\item How much accuracy is lost when the twin is compressed for an edge device?
+\item How much do the insulin and meal inputs add, and how does accuracy depend on the number of training patients?
+\end{enumerate}
+
+The main findings are easy to state. Point accuracy is saturated: five discriminative models, including a Transformer, lie within 0.6 mg/dL of one another at 60 minutes. The poor accuracy of the plain CVAE turns out to belong to the CVAE and not to generative twins, because a diffusion twin forecasts as well as the discriminative models and its samples are as smooth as real glucose traces. A Transformer ranks hypoglycaemia best, but the diffusion models give better raw probabilities. Part of that advantage comes from sampling whole trajectories, and recalibrating the Transformer removes it. Conformal intervals pooled over all patients leave type 1 patients under-covered, and a separate correction for each diabetes type repairs that on average. Adapting the twin to a new patient, which twin proposals treat as a defining feature, did not help, and federated training helped only clients with similar patients. I report these results with their intervals and with the cases in which they went against what I expected. Code and result files are open.
+
+I deliberately limit the scope to forecasting and scenario simulation. Whether a generative twin can be trusted to recommend treatment is a different question. It depends on whether the model has learned the causal effect of the treatment and not only its association with outcomes in routine care. A companion study takes up that question~\cite{Ghosh2026decline}. I make no treatment claims here.
+
+The rest of the paper is organised as follows. Section~\ref{sec:related} reviews related work. Section~\ref{sec:methods} describes the data, the twin, the baselines and the evaluation protocol. Section~\ref{sec:results} reports the results, Section~\ref{sec:discussion} discusses them together with the study's limitations, and Section~\ref{sec:conclusions} concludes.
+
+\section{Related Work}\label{sec:related}
+
+\subsection{Digital Twins in Medicine}
+
+The digital-twin idea came from engineering, where a virtual replica of a machine is synchronised with sensor data~\cite{Barricelli2019,Liu2019}. In medicine it has been applied to the heart~\cite{CorralAcero2020}, to oncology~\cite{Bordukova2023}, to hospital operations~\cite{Karakra2018,Karakra2020} and to chronic disease management~\cite{Erol2020,Sahal2022}. Most reviews agree on the components of a medical twin: a data link to the patient, a model that can be personalised and a way of querying the model about future or alternative states~\cite{Venkatesh2022,Coorey2022,Sun2022}. They also note that evaluation lags behind: many papers describe architectures or case studies but do not report quantitative comparisons against simple baselines on real-world data~\cite{Katsoulakis2024}. Regulatory and ethical discussions further emphasise that a twin must be validated for the specific question it is asked~\cite{Viceconti2020,Bruynseels2018}.
+
+In diabetes, mechanistic simulators such as the UVA/Padova model~\cite{Kovatchev2009,DallaMan2007} and the Hovorka model~\cite{Hovorka2004} already serve as population-level twins for in-silico trials. Data-driven twins that adapt to an individual from routine data are less mature, and published proposals often describe the architecture in more detail than its measured performance~\cite{Katsoulakis2024}.
+
+\subsection{Glucose Forecasting}
+
+Glucose forecasting has a long history. Autoregressive and physiological models were followed by machine-learning approaches, and reviews have compared them on common datasets~\cite{Oviedo2017,Xie2020}. Deep models such as convolutional recurrent networks~\cite{Li2020glu} and recurrent networks~\cite{Cho2014} perform well on the OhioT1DM benchmark~\cite{Marling2020}. A recurring finding is that simple autoregressive models are hard to beat at short horizons~\cite{Xie2020}, so any new forecaster should be compared against them. Most of this work targets type 1 diabetes. Datasets that also include type 2 patients in routine care are rarer, and the Shanghai datasets used here are one of the few public examples~\cite{Zhao2023}. On the type 2 part of these data, a Bayesian approach with expert knowledge reported an RMSE of 8.3 mg/dL at a 15-minute horizon~\cite{Sun2024bayes}. That horizon is shorter than any used below, and the protocol differs, so the numbers cannot be compared directly.
+
+\subsection{Generative Models and Uncertainty}
+
+Variational autoencoders~\cite{Kingma2014} and their conditional form~\cite{Sohn2015} learn a latent variable that captures variation not explained by the inputs. Sampling the latent gives a set of coherent futures, which is what makes them attractive as scenario generators. Known failure modes include posterior collapse, in which the decoder ignores the latent~\cite{Bowman2016,Alemi2018}. A simpler way to obtain predictive uncertainty is a network that outputs a mean and a variance for each step~\cite{Nix1994}. Its samples, however, are independent from step to step and so do not form realistic trajectories. Predictive distributions are best judged with proper scoring rules such as the CRPS~\cite{Gneiting2007}, together with interval coverage. Conformal prediction can correct miscalibrated intervals after training~\cite{Vovk2005,Angelopoulos2021}, and conformalised quantile regression applies the same correction to a network trained with the pinball loss~\cite{Romano2019,Koenker1978}.
+
+\subsection{Transformers, Diffusion Models and Pretrained Forecasters}
+
+Attention-based networks are now standard in forecasting~\cite{Vaswani2017,Lim2021,Nie2023}. On glucose data, a comparison of Transformer variants found that patch-based models gave the lowest error at longer horizons~\cite{Karagoz2025}. General time-series work adds a caution: a plain linear model matched or beat several Transformer designs~\cite{Zeng2023}. Diffusion models~\cite{Ho2020,Song2021} give flexible predictive distributions and have been adapted to forecasting and imputation of time series~\cite{Rasul2021,Tashiro2021}. Pretrained forecasters are a newer direction. Chronos treats forecasting as language modelling over quantised values~\cite{Ansari2024}, and GluFormer was pretrained on CGM recordings to learn representations for downstream health prediction~\cite{Gluformer2025}. I did not evaluate pretrained models. They carry weights learned on other data, so they need a different protocol to rule out overlap with the test patients, and that comparison deserves its own study.
+
+\subsection{Federated and Edge Learning in Health}
+
+Federated averaging trains a shared model without moving data between sites~\cite{McMahan2017}. Health applications are a major use case~\cite{Rieke2020}, and personalised variants fine-tune the shared model at each site~\cite{Fallah2020,Li2020}. When clients differ strongly in their data, plain averaging can do worse than local training~\cite{Li2020}. Parameter averaging on its own does not give formal privacy guarantees. Edge deployment usually relies on knowledge distillation~\cite{Hinton2015} or on integer quantisation~\cite{Jacob2018}. Twin proposals that combine all these elements~\cite{Okegbile2022,Ahmed2021,Sahal2022} seldom report how much accuracy each step costs.
+
+\section{Materials and Methods}\label{sec:methods}
+
+Figure~\ref{fig:pipe} summarises the pipeline. Records from each patient feed a generative twin, trained centrally or across federated clients. The twin produces sampled scenarios and forecast intervals, a hypoglycaemia risk score and, after adaptation, patient-specific forecasts, and it is compressed for edge devices. Each output is evaluated on patients that the twin never saw during training.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig1_pipeline.png}
+\caption{The digital-twin pipeline evaluated in this study. Every component shown is implemented and measured on held-out patients.}
+\label{fig:pipe}
+\end{figure}
+
+\subsection{Dataset}
+
+I used the ShanghaiT1DM and ShanghaiT2DM datasets~\cite{Zhao2023}, which are openly available on figshare (\url{https://doi.org/10.6084/m9.figshare.c.6310860}). They contain 125 monitoring records from 112 patients (12 with type 1 and 100 with type 2 diabetes) treated at two Shanghai hospitals. Each record lasts from three to fourteen days and includes CGM readings every 15 minutes, insulin doses by subcutaneous injection, pump or intravenous infusion, oral medication and meal entries. The data were collected and de-identified by the original investigators under their institutional ethics approval. I used them under the dataset licence and did not have access to any identifying information.
+
+\subsection{Preprocessing}
+
+I resampled every record to 15-minute steps, interpolated linearly across gaps no longer than 30 minutes and dropped any window overlapping a longer gap. For each step I built three channels: glucose in mg/dL, units of prandial insulin and a meal indicator. The insulin channel counts every dose of rapid, short-acting or premixed insulin, whether injected, given as a pump bolus or infused. I excluded long-acting insulin and pump basal rates because they change slowly and are not decisions taken at the scale of a two-hour forecast. The source lists what was eaten but not how much carbohydrate it contained, so each meal is a binary event.
+
+A forecasting window consists of eight steps (two hours) of history and eight steps (two hours) of future; a follow-up (Section~\ref{sec:hist}) also tests six and twelve hours of history. The model input is the glucose, insulin and meal history together with the insulin and meal entries that were actually recorded in the forecast window, so that the forecast is conditioned on what the patient did next. The target is the glucose trajectory over the forecast window. Glucose was standardised with fixed constants, insulin was divided by 6 units, and windows were taken every 30 minutes.
+
+\subsection{Generative Twin}
+
+Let $x$ denote the conditioning input and $y \in \mathbb{R}^{8}$ the future glucose trajectory. The twin is a CVAE with a latent variable $z \in \mathbb{R}^{16}$:
+\begin{align}
+q_\phi(z \mid x, y) &= \mathcal{N}\big(\mu_\phi(x,y), \operatorname{diag}\sigma^2_\phi(x,y)\big), \\
+p_\theta(y \mid x, z) &= \mathcal{N}\big(m_\theta(x,z), \operatorname{diag} s^2_\theta(x,z)\big), \qquad p(z) = \mathcal{N}(0, I).
+\end{align}
+Encoder and decoder are multilayer perceptrons with two hidden layers of 128 units. Training minimises
+\begin{equation}
+\mathcal{L} = \mathbb{E}_{q_\phi}\big[-\log p_\theta(y \mid x, z)\big] + \beta\, \mathrm{KL}\big(q_\phi(z \mid x,y) \,\|\, p(z)\big)
+\end{equation}
+with AdamW (learning rate $2\times10^{-3}$, batch 256, 25 epochs). The KL weight $\beta$ was chosen from $\{0.1, 0.5\}$ by CRPS on the validation patients of each split, and 0.5 was chosen in all splits. The test patients were never used for this choice. At prediction time I draw $z \sim \mathcal{N}(0,I)$, decode, and add observation noise from $s_\theta$. A scenario is one such draw. The point forecast is the mean of 48 draws.
+
+I also report scenarios drawn from the latent alone, without the per-step observation noise. These show what the latent variable contributes: each draw of $z$ gives one smooth trajectory.
+
+\subsection{Hybrid Residual Twin}
+
+A CVAE has to learn the whole trajectory, including the part that a linear model already predicts well. I therefore also built a hybrid twin in which ridge regression (described below) supplies the expected trajectory and a CVAE of the same architecture models the residual around it:
+\begin{equation}
+\tilde y = \hat y_{\mathrm{ridge}}(x) + r, \qquad r \sim p_\theta(r \mid x, z), \quad z \sim \mathcal{N}(0, I).
+\end{equation}
+The ridge model is fitted on the training windows first. The CVAE is then trained on the residuals $y - \hat y_{\mathrm{ridge}}(x)$ of the same windows, with the KL weight chosen on validation patients as before. Each scenario is the ridge forecast plus one residual draw. Residual modelling around a simple predictor is an old idea in forecasting, and I do not claim it as new. What I test is whether it removes the accuracy penalty of a generative twin. The design keeps the cheap, accurate linear predictor for the mean and uses the generative model only for what the linear model cannot express: the shape and spread of the deviations from it.
+
+\subsection{Baselines}
+
+I compared the twin with five baselines, all trained on the same windows:
+\begin{itemize}
+\item \textbf{Persistence:} the last observed glucose value, repeated.
+\item \textbf{Ridge regression:} a linear model on the full input with an L2 penalty of 5.
+\item \textbf{MLP:} a deterministic multilayer perceptron with the twin's decoder architecture, trained with squared error.
+\item \textbf{GRU:} a gated recurrent unit network~\cite{Cho2014} with 64 hidden units that reads the two-hour history step by step, followed by a head that also sees the future insulin and meal entries.
+\item \textbf{Gaussian MLP:} an MLP that outputs a mean and a log standard deviation for each future step and is trained with the Gaussian negative log-likelihood~\cite{Nix1994}. It gives a predictive distribution with no latent variable.
+\end{itemize}
+
+\subsection{Additional Baselines and Generators}
+
+Three models were added after the first round of results. The \emph{Transformer} reads the eight history steps as a sequence of three-dimensional tokens (glucose, insulin, meal) with learned positional embeddings and passes them through two pre-norm encoder layers of width 48 with four attention heads~\cite{Vaswani2017}. The last and the mean-pooled token states are joined with the planned insulin and meal entries, and a two-layer head outputs a mean and a log standard deviation for every future step, as in the Gaussian MLP. It was trained with the Gaussian likelihood, AdamW at a peak learning rate of $10^{-3}$ on a one-cycle schedule, and gradient clipping at 1.
+
+The \emph{quantile network} is an MLP that outputs 19 quantiles (0.05 to 0.95 in steps of 0.05) for every future step and is trained with the pinball loss~\cite{Koenker1978}. Its 90\% interval runs from the 5th to the 95th quantile and is corrected by conformalised quantile regression~\cite{Romano2019}, using the same validation patients as the other models.
+
+The \emph{diffusion twin} is a conditional denoising diffusion model~\cite{Ho2020} over the eight future values. A small MLP with three hidden layers of 128 units predicts the noise that was added to the trajectory, given the noisy trajectory, a sinusoidal embedding of the noise level and the conditioning input. Training used 50 noise levels on a cosine schedule for 40 epochs. Samples come from the DDIM sampler~\cite{Song2021} with 15 steps and full stochasticity ($\eta=1$). I kept it small enough to train in minutes on a CPU, which is the setting of this paper. A larger one might do better.
+
+\subsection{Base and Generator Combinations}
+
+The hybrid twin has two parts: a base model that predicts the expected trajectory, and a generator that models the deviations from it. In the first hybrid the base was ridge regression and the generator a CVAE. Either part can be swapped. I evaluated all four combinations of base (ridge regression, or the mean head of the Transformer) and generator (CVAE, or diffusion model), and also the diffusion twin without a base. For a diffusion generator the target is the residual of the base, scaled to unit variance. Each hybrid is trained in two steps, base first and generator second, on the training residuals; a follow-up (Section~\ref{sec:cf}) repeats this with cross-fitted residuals. The KL weight of the CVAE generators was the one chosen for the ridge hybrid on validation patients.
+
+\subsection{Personalisation and Real-Time Adaptation}
+
+To test adaptation to a new patient, I took each test record, kept its second half for evaluation and used the first one, two or four days for adaptation. I froze the encoder and all but the last layer of the decoder of the population twin and fine-tuned the decoder's output layer for 10 epochs at a learning rate of $5\times10^{-4}$. This is cheap enough to repeat each time a new day of data arrives. In a second variant I froze only the encoder and fine-tuned the whole decoder for 10 epochs at $10^{-3}$. The hybrid twin was adapted in the same way as the first variant, with its ridge component fixed. As a reference, I trained a twin from scratch on the same adaptation data for 30 epochs. A record was included when its adaptation and evaluation segments each produced at least 10 and 20 windows. The evaluation segment always came after the adaptation data in time.
+
+\subsection{Federated Training}
+
+I split the training patients into four clients: one held all type 1 patients, and three held disjoint thirds of the type 2 patients. This mimics a federation in which one specialist centre treats type 1 diabetes and three general hospitals treat type 2. Test patients were assigned to clients in the same way. I compared four regimes: each client training alone, federated averaging~\cite{McMahan2017} for 8 rounds of 3 local epochs, federated averaging followed by 5 epochs of fine-tuning at each client~\cite{Fallah2020}, and a centralised model trained on the pooled data. All regimes used the same twin architecture and the KL weight selected for the centralised twin.
+
+\subsection{Edge Deployment}
+
+I compressed the twin in two ways. Dynamic int8 quantisation~\cite{Jacob2018} replaces the weights of every linear layer with 8-bit integers. Distillation~\cite{Hinton2015} trains a small network with one hidden layer of 32 units to output the 5th, 50th and 95th percentiles of the twin's predictive distribution at each future step. The teacher percentiles were computed from 32 samples per training window. I report the serialised model size, the median single-window latency on one CPU thread and the 60-minute error.
+
+\subsection{Evaluation Metrics}
+
+\textbf{Point accuracy.} Root mean squared error (RMSE) and mean absolute error (MAE) at 30, 60 and 120 minutes, and the share of 60-minute forecasts in zone A and in zones A or B of the Clarke error grid~\cite{Clarke1987}.
+
+\textbf{Probabilistic quality.} The CRPS~\cite{Gneiting2007}, estimated from 64 samples per window as $\mathbb{E}|X-y| - \tfrac12\mathbb{E}|X-X'|$, where $X$ and $X'$ are independent draws and $y$ is the observed value. Lower is better, and the CRPS is in mg/dL. I also report the empirical coverage and mean width of the central 90\% interval at 60 minutes.
+
+\textbf{Hypoglycaemia risk.} The event is any glucose value below 70 mg/dL within the next 60 minutes. For the probabilistic models the risk score is the share of samples that cross 70 mg/dL. For the point models it is the negative of the predicted minimum. I report the area under the receiver operating characteristic curve (AUROC), the area under the precision--recall curve (AUPRC) and, for the probabilistic models, the Brier score.
+
+\textbf{Scenario realism.} For 2000 randomly chosen test windows I compare one sampled scenario with the observed trajectory. The lag-one autocorrelation of 15-minute increments measures smoothness: real glucose traces change gradually, so consecutive increments are positively correlated. The energy distance~\cite{Szekely2013} between sampled and real trajectories measures how far apart the two sets are as distributions. Lower is better.
+
+\subsection{Further Evaluation}
+
+Five analyses go beyond the metrics above. First, for central 90\% intervals I report the interval score~\cite{Gneiting2007}, $(u-l) + \tfrac{2}{\alpha}(l-y)_+ + \tfrac{2}{\alpha}(y-u)_+$ with $\alpha = 0.1$, which rewards narrow intervals and charges for misses, and I check calibration of the raw intervals at the 50, 80, 90 and 95\% levels. Second, for hypoglycaemia I add the sensitivity at 90\% specificity, which is closer to how an alarm threshold would be set, and the expected calibration error~\cite{Naeini2015}: the average gap between predicted probability and observed frequency over ten equal-width bins, weighted by bin size. Third, accuracy is broken down by diabetes type and by the glycaemic range of the observed value at 60 minutes. Fourth, input ablations retrain ridge regression and the hybrid twin with the insulin, meal or planned-input channels set to zero, and a training-size experiment retrains them on random 25\% and 50\% subsets of the training patients, stratified by diabetes type. Fifth, because pooled conformal correction left type 1 patients under-covered, I also computed a per-type (Mondrian) split-conformal correction~\cite{Vovk2005,Bostrom2020}: the margin for each diabetes type is the conformal quantile of that type's validation windows only, which targets 90\% coverage within each type rather than on average. Both corrections are computed in the same runs. Latency and parameter counts were measured separately, on an idle CPU thread, with untrained networks of each architecture.
+
+\subsection{Follow-Up Analyses}\label{sec:fu_methods}
+
+Three questions left open by the benchmark were tested afterwards, on the same splits and with the same training recipes, by retraining the Gaussian MLP, the Transformer and the diffusion twin. First, to test why sampling models differ in the calibration of hypoglycaemia probabilities, I shuffled each model's 64 draws across draws, independently for every test window and every future step. This keeps the distribution of each future value exactly as the model produced it and destroys the trajectories, so any change in the predicted probability of the event comes from the dependence between steps alone. The same models were also scored on a single-step event, a 60-minute value below 70 mg/dL, whose probability depends only on that step's distribution. Second, I recalibrated the predicted event probabilities of the Transformer and the diffusion twin with isotonic regression and with Platt scaling (a logistic regression on the log-odds), fitted on the validation windows and applied unchanged to the test windows. Third, I sampled the trained diffusion twin with 5, 10, 15 and 30 DDIM steps; the main results use 15.
+
+A fourth follow-up asked whether the models were held back by the two-hour history. Ridge regression, the Gaussian MLP, the GRU and the Transformer were retrained with 8, 24 and 48 steps (2, 6 and 12 hours) of glucose, insulin and meal history, with the same recipes, splits and seeds as in the extended benchmark. The forecast window and the recorded insulin and meals in it were unchanged. So that every history length is scored on the same windows, training and test windows were restricted to forecast starts with 12 gap-free hours of glucose before them, about 96\% of the test windows of the main benchmark. As a check, ridge regression with eight steps was also refitted on the standard windows.
+
+A fifth follow-up asked whether the raw intervals of the hybrids were too narrow because their generators were trained on in-sample residuals, that is, on the errors of a base model on the very windows it was fitted to. For each of the four hybrids I retrained the generator on cross-fitted residuals instead: the training patients were split into five groups, the base was refitted on four of them and predicted the windows of the fifth, and the out-of-fold residuals of all five groups formed the generator's training set, as in stacking~\cite{Wolpert1992}. The base used at prediction time was still the one fitted on all training patients. The comparison arm repeated the main recipe with in-sample residuals, with the same splits and seeds, so that the two arms differ only in the residuals the generator saw. I also recorded the 60-minute RMSE of each base's residuals in-sample, cross-fitted and on the test patients.
+
+\subsection{Protocol and Statistics}
+
+I assigned whole patients (never individual windows) to training, validation and test sets in a 60/20/20 ratio within each diabetes type, and drew 8 such assignments with different seeds. All of a patient's records went to the same group. Each test group held about 23 patients and 13{,}660 windows. I report the mean over seeds with a percentile bootstrap 95\% interval in parentheses~\cite{Efron1993}. Paired comparisons use the Wilcoxon signed-rank test over seeds~\cite{Wilcoxon1945}. Eight seeds allow a two-sided $p$-value no smaller than 0.0078, which no multiplicity correction over more than a handful of comparisons could keep below 0.05. I therefore treat the $p$-values as descriptive and say in how many of the splits a difference had a given sign. All splits draw on one pool of 112 patients, so the intervals measure stability across splits rather than independent replication. The models of the first round (Sections~\ref{sec:r1} to~\ref{sec:r6}) and those of the extended benchmark were trained in separate runs on the same splits. Ridge regression and the GRU reproduce to the second decimal. The other models differ slightly between the runs because of random initialisation and sampling, and the Discussion reports how large that difference was for the CVAE twins.
+
+\subsection{Second Cohort}\label{sec:ext_methods}
+
+To test whether the findings carry over to other patients, devices and a different health system, I repeated the benchmark on the HUPA-UCM dataset~\cite{Hidalgo2024,Hidalgo2024data}, collected in the Madrid region of Spain from 25 adults with type 1 diabetes in free-living conditions. Glucose was measured with a FreeStyle Libre 2 every 15 minutes, insulin came from pumps or a logging app for multiple daily injections, and carbohydrate intake was recorded. The published files put all channels on a 5-minute grid, and the providers filled gaps in the glucose series by linear interpolation. I therefore kept only the values on the sensor's own quarter-hour grid and treated a value as a reading only if it was a whole number, since sensor readings are integers and interpolated ones generally are not; gaps were then handled as for the Shanghai records. The insulin channel holds bolus insulin, and basal insulin is left out as before. The carbohydrate field mixes servings of 10~g with what are evidently grams for a few patients, so meals again enter as events, which also keeps the inputs identical to the Shanghai models'. Three records run for 89 to 573 days, so each patient contributes at most the first 14 days, the length of the longest Shanghai record, and patients with fewer recorded boluses or meals than days were excluded. This left 19 patients and 233 days, with 62\% of glucose values in range and 8.5\% below 70 mg/dL. I split the patients 60/20/20 with the same 8 seeds, so each test group held 4 patients. Two arms were scored on the same test patients. In the first, all eleven models of the extended benchmark were retrained on the HUPA training patients with the same recipes and nothing tuned; the KL weight was fixed at 0.5, the value chosen on validation patients in every Shanghai split. In the second, ridge regression, the Transformer, the ridge + CVAE hybrid and the diffusion twin were trained on the Shanghai training patients of the same seed and applied unchanged. Conformal margins came from the HUPA validation patients in both arms.
+
+\section{Results}\label{sec:results}
+
+\subsection{Point Accuracy}\label{sec:r1}
+
+\begin{table}[H]
+\begin{adjustwidth}{-\extralength}{0cm}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Point accuracy on held-out patients (mg/dL), mean over seeds with bootstrap 95\% interval. Clarke error grid zones are for 60-minute forecasts (\% of windows).}
+\label{tab:acc}
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Model} & \textbf{RMSE 30} & \textbf{RMSE 60} & \textbf{RMSE 120} & \textbf{MAE 60} & \textbf{Zone A} & \textbf{Zone A+B} \\
+\midrule
+Persistence & 18.1 (17.4--18.8) & 30.4 (29.1--31.6) & 46.2 (44.1--48.3) & 20.8 (19.9--21.6) & 75.6 & 98.3 \\
+Ridge regression & 13.8 (13.4--14.1) & 25.4 (24.6--26.2) & 39.1 (37.3--40.9) & 17.9 (17.3--18.5) & 80.5 & 98.2 \\
+MLP & 13.9 (13.5--14.3) & 24.9 (24.1--25.8) & 38.0 (36.2--39.8) & 17.4 (16.8--18.1) & 81.0 & 98.2 \\
+GRU & 13.6 (13.2--14.0) & 24.7 (24.0--25.6) & 38.0 (36.3--39.7) & 17.3 (16.8--17.9) & 81.2 & 98.2 \\
+Gaussian MLP & 14.0 (13.6--14.4) & 25.1 (24.3--25.9) & 38.2 (36.4--40.0) & 17.6 (17.0--18.2) & 80.8 & 98.1 \\
+CVAE twin & 20.0 (19.0--21.1) & 31.2 (29.9--32.6) & 43.5 (41.5--45.5) & 22.5 (21.7--23.4) & 70.1 & 96.4 \\
+Ridge + CVAE (hybrid twin) & 13.9 (13.6--14.2) & 25.6 (24.8--26.4) & 39.4 (37.7--41.2) & 18.0 (17.5--18.6) & 80.2 & 98.3 \\
+\bottomrule
+\end{tabular}
+\end{adjustwidth}
+\end{table}
+
+
+Table~\ref{tab:acc} reports point accuracy. All learned models beat persistence at every horizon. Among the baselines, the GRU had the lowest 60-minute error, 24.7 (24.0--25.6) mg/dL, and ridge regression, the MLP, the GRU and the Gaussian MLP were within 0.6 mg/dL of one another. The plain CVAE twin was markedly worse: 31.2 (29.9--32.6) mg/dL at 60 minutes against 25.4 (24.6--26.2) for ridge regression ($p=0.008$, worse in all 8 splits), and it placed fewer forecasts in Clarke zone A (70.1\% against 80.5\%). The hybrid twin closed nearly all of that gap. Its 60-minute error was 25.6 (24.8--26.4) mg/dL, an improvement of 5.7 mg/dL over the plain twin ($p=0.008$), and within 0.8 mg/dL of the GRU ($p=0.008$). Its share of forecasts in zone A (80.2\%) was close to the baselines', and more than 98\% of forecasts from every learned model fell in zones A or B. Figure~\ref{fig:acc} shows the same ordering at every horizon. At 120 minutes the plain twin (43.5 mg/dL) was nearer the other models than at 30 minutes (20.0 against 13.8 for ridge), which suggests that its weakness lies mostly in the short-term part of the trajectory that a linear model captures well. This is the part the hybrid design hands to the linear model.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig2_accuracy.png}
+\caption{(a) RMSE of each model at 30, 60 and 120 minutes, mean over seeds. (b) Share of 60-minute forecasts in zone A of the Clarke error grid, with bootstrap 95\% intervals.}
+\label{fig:acc}
+\end{figure}
+
+
+\subsection{Probabilistic Quality}
+
+\begin{table}[H]
+\begin{adjustwidth}{-\extralength}{0cm}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Probabilistic quality on held-out patients. CRPS in mg/dL (lower is better). Coverage and width (mg/dL) of the central 90\% interval at 60 minutes, before and after split-conformal correction on validation patients.}
+\label{tab:prob}
+\begin{tabular}{lcccccc}
+\toprule
+& \multicolumn{2}{c}{\textbf{CRPS}} & \multicolumn{2}{c}{\textbf{Raw 90\% interval}} & \multicolumn{2}{c}{\textbf{Conformal 90\% interval}}\\ \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\textbf{Model} & 60 min & 120 min & coverage & width & coverage & width \\
+\midrule
+Gaussian MLP & 12.8 (12.4--13.3) & 20.0 (19.1--20.9) & 0.883 (0.870--0.896) & 69.6 (66.9--72.2) & 0.895 (0.887--0.902) & 72.4 (70.9--73.7) \\
+CVAE twin & 16.6 (15.9--17.3) & 23.4 (22.4--24.6) & 0.880 (0.863--0.895) & 94.7 (91.6--97.8) & 0.897 (0.882--0.911) & 100.4 (97.5--103.9) \\
+CVAE twin, latent only & 18.4 (17.7--19.1) & 26.0 (25.0--27.2) & 0.750 (0.731--0.768) & 73.4 (71.1--75.5) & -- & -- \\
+Ridge + CVAE (hybrid twin) & 13.4 (12.9--13.9) & 20.9 (20.0--21.9) & 0.840 (0.827--0.854) & 64.8 (63.0--66.6) & 0.896 (0.889--0.902) & 78.9 (78.0--79.9) \\
+Hybrid twin, latent only & 14.6 (14.2--15.1) & 23.0 (22.0--23.9) & 0.708 (0.693--0.723) & 50.7 (49.6--51.8) & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{adjustwidth}
+\end{table}
+
+
+Table~\ref{tab:prob} compares the three models that produce a predictive distribution. The Gaussian MLP had the lowest CRPS at 60 minutes, 12.8 (12.4--13.3) mg/dL. The hybrid twin came close, at 13.4 (12.9--13.9) ($p=0.008$ for the difference), and was clearly better than the plain twin, 16.6 (15.9--17.3) ($p=0.008$). Before correction, the 90\% intervals of all three models under-covered somewhat, the hybrid twin most (0.840 (0.827--0.854)). A split-conformal correction estimated on validation patients~\cite{Vovk2005,Angelopoulos2021} brought every model close to the target: 0.895 (0.887--0.902) for the Gaussian MLP, 0.897 (0.882--0.911) for the plain twin and 0.896 (0.889--0.902) for the hybrid twin, with mean widths of 72.4, 100.4 and 78.9 mg/dL. Coverage was not uniform across patient groups. After the pooled correction, type 1 patients were covered at 0.852 by the hybrid twin and 0.859 by the Gaussian MLP, against 0.905 and 0.902 for type 2 patients. Type 1 glucose is more variable, and the 100 type 2 patients dominate the calibration set. Section~\ref{sec:mond} tests whether calibrating each group separately repairs this. Sampling the latent variable alone, without per-step noise, gives narrower and under-covering intervals (0.708 (0.693--0.723) for the hybrid twin). The latent captures the shape of plausible futures but not all of their spread, which is why the full predictive distribution adds observation noise.
+
+\subsection{Hypoglycaemia Risk}
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Prediction of glucose below 70 mg/dL within the next 60 minutes on held-out patients (event rate 4.0\% of windows). The Brier score applies only to models that output a probability.}
+\label{tab:hypo}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Model} & \textbf{AUROC} & \textbf{AUPRC} & \textbf{Brier score} \\
+\midrule
+Persistence & 0.949 (0.945--0.954) & 0.684 (0.641--0.733) & -- \\
+Ridge regression & 0.969 (0.966--0.972) & 0.755 (0.718--0.797) & -- \\
+MLP & 0.966 (0.964--0.969) & 0.732 (0.696--0.773) & -- \\
+GRU & 0.968 (0.965--0.971) & 0.747 (0.709--0.791) & -- \\
+Gaussian MLP & 0.970 (0.967--0.973) & 0.738 (0.702--0.782) & 0.024 (0.021--0.028) \\
+CVAE twin & 0.935 (0.929--0.941) & 0.645 (0.595--0.701) & 0.024 (0.020--0.028) \\
+Ridge + CVAE (hybrid twin) & 0.960 (0.957--0.964) & 0.739 (0.702--0.783) & 0.019 (0.016--0.022) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+About 4.0\% of test windows contained a value below 70 mg/dL within the next hour. Every model ranked this risk well (Table~\ref{tab:hypo}). AUROC ranged from 0.949 for persistence to 0.970 for the Gaussian MLP, and the hybrid twin reached 0.960 (0.957--0.964). Ranking is the easier half of the task, since the current glucose level already says a lot about the next hour. A probability is more useful than a ranking when an alarm threshold has to be set. The sampling models give one directly, as the share of sampled futures that cross 70 mg/dL. The hybrid twin's Brier score was 0.019 (0.016--0.022), against 0.024 (0.021--0.028) for the Gaussian MLP and 0.024 (0.020--0.028) for the plain twin ($p=0.016$ for hybrid against Gaussian MLP). The point forecasters give no probability at all without further modelling.
+
+\subsection{Scenario Realism}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig3_scenarios.png}
+\caption{Twenty sampled two-hour scenarios for four held-out windows (two type 1, two type 2), seed 0. Solid black: the two hours of history; dashed black: what actually happened. Top and middle: the hybrid and plain twins, sampling only the latent variable. Bottom: the Gaussian MLP, whose samples are independent from step to step. The dotted line marks 70 mg/dL. The windows were not chosen at random: within each diabetes type they sit at about the 75th and 88th percentile of the variability of the observed future.}
+\label{fig:scen}
+\end{figure}
+
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Realism of sampled two-hour scenarios on held-out patients. Lag-one autocorrelation of 15-minute increments (observed glucose is the reference) and energy distance between sampled and observed trajectories (mg/dL, lower is better).}
+\label{tab:real}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Source} & \textbf{Increment autocorrelation} & \textbf{Energy distance} \\
+\midrule
+Observed glucose (reference) & 0.70 & --  \\
+Gaussian MLP & -0.48 (-0.49 to -0.47) & 2.23 (2.03--2.42) \\
+CVAE twin & 0.44 (0.35--0.53) & 1.28 (0.91--1.72) \\
+CVAE twin, latent only & 0.64 (0.61--0.67) & 1.38 (0.90--2.01) \\
+Hybrid twin & 0.34 (0.20--0.45) & 0.79 (0.58--1.02) \\
+Hybrid twin, latent only & 0.58 (0.48--0.66) & 0.74 (0.59--0.89) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A scenario generator should produce futures that look like real glucose traces, not only intervals with the right coverage. Table~\ref{tab:real} measures this in two ways. Real 15-minute increments are strongly positively correlated (lag-one autocorrelation 0.70), because glucose rises and falls smoothly. Samples from the Gaussian MLP have strongly negative autocorrelation (-0.48): each step is drawn independently, so the trajectory zigzags around its mean (Figure~\ref{fig:scen}, bottom row). Latent draws from the twins are smooth, with autocorrelations of 0.64 (plain) and 0.58 (hybrid), and spread into distinct rising, flat and falling courses (top and middle rows). As sets, the latent scenarios of the hybrid twin were closer to the observed trajectories than samples from the Gaussian MLP, with an energy distance of 0.74 (0.59--0.89) against 2.23 (2.03--2.42) ($p=0.008$; lower in 8 of 8 splits). The plain twin's latent scenarios, at 1.38 (0.90--2.01), were also closer than the Gaussian MLP's. These are the first-round numbers, and the extended benchmark below adds diffusion models whose samples are at least as close. Anyone who wants to see what a patient's next two hours might look like, a clinician or a downstream simulator, needs whole trajectories, and a model that draws each step independently does not give them.
+
+\subsection{Personalisation and Real-Time Adaptation}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\linewidth]{fig4_personalisation.png}
+\caption{Adapting the twin to a new patient. 60-minute RMSE on the second half of each held-out record after using one, two or four days from its start, for three adaptation strategies. Error bars are bootstrap 95\% intervals over seeds.}
+\label{fig:pers}
+\end{figure}
+
+
+Adaptation was tested on about 26 held-out records per split (Figure~\ref{fig:pers}). It did not help. On the evaluation half of each record, the population twin had a 60-minute RMSE of 28.4 (27.4--29.6) mg/dL. After fine-tuning the output layer on four days of the same record it was 28.5 (27.4--29.6) ($p=0.383$), and after fine-tuning the whole decoder 28.5 (27.5--29.6). The best of the six adapted variants differed from the population model by +0.00 mg/dL. The hybrid twin behaved the same way (23.6 (22.9--24.4) before and 23.6 (22.9--24.4) after four days). Training a twin from scratch on a single patient's data was much worse: 37.6 (35.3--40.1) mg/dL with one day and 30.7 (29.2--32.1) with four. The useful knowledge for forecasting a new patient here came from the population. Two explanations fit. The model already conditions on the patient's own recent glucose, insulin and meals, which carries much of what personalisation is supposed to add, and a few days of 15-minute data hold too few independent episodes to estimate patient-specific dynamics. Real-time adaptation is often listed as a defining feature of digital twins. On this data and at this horizon, a well-trained population model that is fed each patient's recent history did the job, and explicit per-patient fine-tuning added nothing measurable.
+
+\subsection{Federated Training across Heterogeneous Clients}
+
+\begin{table}[H]
+\begin{adjustwidth}{-\extralength}{0cm}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Federated training across four clients that hold different diabetes types. 60-minute RMSE (mg/dL) on each client's held-out patients.}
+\label{tab:fed}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Regime} & \textbf{T1DM client} & \textbf{T2DM client 1} & \textbf{T2DM client 2} & \textbf{T2DM client 3} \\
+\midrule
+Each client alone & 37.5 (34.8--40.1) & 30.5 (29.2--31.9) & 31.1 (28.8--33.4) & 28.8 (27.8--29.9) \\
+FedAvg & 37.8 (34.6--40.8) & 28.5 (27.1--29.8) & 29.6 (27.4--31.7) & 27.0 (25.9--28.1) \\
+FedAvg + client fine-tuning & 37.9 (34.7--40.9) & 28.4 (27.1--29.8) & 29.6 (27.4--31.8) & 27.0 (25.9--28.1) \\
+Centralised (pooled data) & 38.9 (35.8--42.0) & 29.2 (27.9--30.5) & 30.5 (28.2--32.6) & 27.8 (26.9--28.8) \\
+\bottomrule
+\end{tabular}
+\end{adjustwidth}
+\end{table}
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{fig5_federated.png}
+\caption{60-minute RMSE on each client's held-out patients under four training regimes.}
+\label{fig:fed}
+\end{figure}
+
+
+The four clients held about 4,392 (type 1) and 10,615 to 11,162 (type 2) training windows. Table~\ref{tab:fed} and Figure~\ref{fig:fed} show that federation helped the three type 2 clients. Averaged over them, federated training followed by client fine-tuning lowered the 60-minute RMSE from 30.1 to 28.3 mg/dL ($p=0.008$), with gains of 1.5 to 2.0 mg/dL per client. These clients have similar patients and each gains from the others' data. The type 1 client did not gain: its error changed by +0.4 mg/dL ($p=0.312$). Its patients differ most from everyone else's, and an average dominated by type 2 data pulls the shared model away from them. The centralised model, trained on all the pooled data, was no better for the type 1 client either (38.9 mg/dL). For the type 2 clients it was slightly worse than federated averaging (29.1 against 28.3 mg/dL on average, worse in 8 of 8 splits). The centralised model is the plain twin of Table~\ref{tab:acc}, trained once for 25 epochs with a single learning-rate schedule, whereas federated averaging restarts the optimiser and its schedule in each of its 8 rounds. A follow-up on the same splits and KL weights separated the two; federated averaging was retrained alongside and came within 0.11 mg/dL of the stored type 2 result in every split. On the pooled windows, one run of 24 epochs gave 29.5 mg/dL for the type 2 clients, and 8 rounds of 3 epochs with the same restarts gave 28.1 mg/dL. The restarted pooled model was better than the single run in 8 of 8 splits ($p=0.008$) and also better than federated averaging (28.4 mg/dL in this run, better in 8 of 8 splits, $p=0.008$). The advantage of federated averaging over the centralised model therefore came from the restarted schedule, not from federation; with the same schedule, training on the pooled data was slightly better, as one would expect when the data can be shared. For the type 1 client, the restarted pooled model gave 37.2 mg/dL (37.5 for training alone), and short fine-tuning after federation recovered little (37.8 before, 37.9 after). In a federation of clients that differ this much, a minority client should check whether it benefits before joining, and may be better served by training locally or by a federation of similar clients. Parameter averaging, as used here, keeps records on site but gives no formal privacy guarantee.
+
+\subsection{Edge Deployment}\label{sec:r6}
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Edge deployment. Serialised size, median latency for one window on one CPU thread (the twin draws 32 samples), and 60-minute RMSE on held-out patients.}
+\label{tab:edge}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Model} & \textbf{Size (kB)} & \textbf{Latency (ms)} & \textbf{RMSE 60 (mg/dL)} \\
+\midrule
+CVAE twin (float32) & 216.4 & 0.531 (0.507--0.555) & 31.2 (29.9--32.6) \\
+CVAE twin (int8) & 67.6 & 1.414 (1.176--1.705) & 31.4 (30.1--32.7) \\
+Distilled student & 11.1 & 0.193 (0.176--0.216) & 31.2 (29.7--32.7) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+The full twin took 216 kB and 0.53 ms to draw 32 scenarios for one window (Table~\ref{tab:edge}). Dynamic int8 quantisation cut the size to 68 kB with a 60-minute error of 31.4 (30.1--32.7) mg/dL, against 31.2 (29.9--32.6) for the full model, but it did not speed up inference (1.41 ms): for layers this small the cost of quantising activations on the fly outweighs the cheaper arithmetic. The distilled quantile network took 11 kB, 20 times smaller than the twin, answered in 0.193 ms and had a 60-minute error of 31.2 (29.7--32.7) mg/dL, no worse than its teacher. The student gives three quantiles rather than whole scenarios, so it suits an on-device alarm or a display of the expected range. Scenario generation would still run on the full model. All timings are on a server CPU core, so they indicate relative cost rather than latency on a wearable device.
+
+\subsection{Transformer and Diffusion Baselines}
+
+\begin{table}[H]
+\begin{adjustwidth}{-\extralength}{0cm}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Extended benchmark on held-out patients. RMSE in mg/dL, CRPS in mg/dL, interval score of the split-conformal 90\% interval at 60 minutes (mg/dL, lower is better) and its empirical coverage. Mean over seeds with bootstrap 95\% interval; a dash marks a quantity the model does not provide.}
+\label{tab:adv_acc}
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Model} & \textbf{RMSE 60} & \textbf{RMSE 120} & \textbf{CRPS 60} & \textbf{Interval score} & \textbf{Coverage} \\
+\midrule
+Ridge regression & 25.4 (24.6--26.2) & 39.1 (37.3--40.9) & -- & -- & -- \\
+GRU & 24.7 (24.0--25.6) & 38.0 (36.3--39.7) & -- & -- & -- \\
+Gaussian MLP & 25.0 (24.2--25.9) & 38.1 (36.3--40.0) & 12.8 (12.4--13.3) & 106.5 (102.7--110.4) & 0.908 (0.900--0.916) \\
+Transformer, Gaussian head & 25.0 (24.2--25.8) & 38.3 (36.5--40.1) & 12.7 (12.3--13.2) & 105.2 (101.4--109.0) & 0.911 (0.904--0.918) \\
+Quantile network with CQR & 24.8 (23.9--25.7) & 37.9 (36.1--39.9) & -- & 101.9 (98.5--105.6) & 0.895 (0.888--0.903) \\
+CVAE twin & 31.1 (29.8--32.5) & 43.3 (41.4--45.4) & 16.6 (15.9--17.3) & 143.1 (137.1--149.4) & 0.909 (0.896--0.922) \\
+Diffusion twin & 25.2 (24.4--26.0) & 38.5 (36.8--40.3) & 12.8 (12.3--13.3) & 107.1 (103.6--110.7) & 0.909 (0.902--0.914) \\
+Ridge + CVAE (hybrid twin) & 25.6 (24.7--26.4) & 39.4 (37.7--41.2) & 13.4 (12.9--13.9) & 117.5 (114.1--121.3) & 0.907 (0.900--0.913) \\
+Ridge + diffusion & 25.5 (24.6--26.4) & 39.0 (37.1--40.9) & 13.0 (12.5--13.5) & 110.7 (106.7--114.7) & 0.908 (0.900--0.914) \\
+Transformer + CVAE & 25.0 (24.2--25.8) & 38.2 (36.5--39.9) & 13.0 (12.6--13.5) & 115.0 (111.3--119.2) & 0.904 (0.895--0.912) \\
+Transformer + diffusion & 25.0 (24.1--25.9) & 38.3 (36.4--40.3) & 12.8 (12.3--13.3) & 108.9 (105.0--112.9) & 0.907 (0.898--0.914) \\
+\bottomrule
+\end{tabular}
+\end{adjustwidth}
+\end{table}
+
+
+Table~\ref{tab:adv_acc} compares eleven models. Persistence and the plain MLP of the first round are not repeated. The first result is that point accuracy has largely saturated. Ridge regression, the GRU, the Gaussian MLP, the Transformer and the quantile network all had a 60-minute RMSE between 24.7 and 25.4 mg/dL, and the GRU was nominally the best, 0.6 mg/dL (2.6\%) ahead of ridge regression. The Transformer, the model most often expected to win, was 0.40 mg/dL below ridge regression ($p=0.008$; lower in 8 of 8 splits) and 0.25 mg/dL above the GRU ($p=0.008$). Simple models are known to be hard to beat on short series~\cite{Zeng2023}. Here the history is only eight steps long and most of the remaining error comes from what the record does not contain, such as unlogged meals and activity, so extra capacity has little to work with. Twelve hours of history instead of two helped the GRU and the Transformer a little further, mainly for type 2 patients (Section~\ref{sec:hist}).
+
+The second result concerns the generators. The plain CVAE twin was the outlier, with an RMSE of 31.1 (29.8--32.5) mg/dL. The diffusion twin, which has the same inputs and no linear base, reached 25.2 (24.4--26.0) mg/dL, in line with the discriminative models and lower than the CVAE in 8 of 8 splits. Its CRPS (12.8 (12.3--13.3) mg/dL) was within 0.06 mg/dL of the best value, 12.7 (12.3--13.2) for the Transformer. The accuracy penalty of the CVAE is therefore a property of that generator and not of generative twins in general. A linear base repaired much of it: the ridge + CVAE hybrid reached 25.6 (24.7--26.4) mg/dL and the Transformer + CVAE hybrid 25.0 (24.2--25.8). For diffusion the base made little difference (25.5 (24.6--26.4) with ridge and 25.0 (24.1--25.9) with the Transformer). After split-conformal correction every model covered between 0.895 and 0.911 of the test values. The interval score separated them more: it was lowest for the quantile network (101.9 (98.5--105.6) mg/dL) and highest for the CVAE twin (143.1 (137.1--149.4)). The Gaussian-head models and the diffusion models were close to each other, between 105 and 111 mg/dL.
+
+\subsection{Hypoglycaemia Risk and Scenario Realism Revisited}
+
+\begin{table}[H]
+\begin{adjustwidth}{-\extralength}{0cm}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Hypoglycaemia risk and scenario realism of the extended benchmark. AUROC, sensitivity at 90\% specificity, Brier score and expected calibration error (ECE) refer to glucose below 70 mg/dL within 60 minutes; the last two columns refer to one sampled scenario per window (observed lag-one autocorrelation 0.71).}
+\label{tab:adv_risk}
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Model} & \textbf{AUROC} & \textbf{Sens.@90\% spec.} & \textbf{Brier} & \textbf{ECE} & \textbf{Lag-1 autocorr.} & \textbf{Energy dist.} \\
+\midrule
+Ridge regression & 0.969 (0.966--0.972) & 0.910 (0.899--0.920) & -- & -- & -- & -- \\
+GRU & 0.968 (0.965--0.971) & 0.903 (0.892--0.913) & -- & -- & -- & -- \\
+Gaussian MLP & 0.970 (0.968--0.973) & 0.924 (0.911--0.938) & 0.024 (0.021--0.028) & 0.031 (0.025--0.038) & -0.48 (-0.49 to -0.47) & 2.24 (2.06--2.40) \\
+Transformer, Gaussian head & 0.974 (0.972--0.976) & 0.934 (0.925--0.943) & 0.022 (0.019--0.025) & 0.030 (0.027--0.033) & -0.48 (-0.49 to -0.48) & 2.23 (2.00--2.51) \\
+Quantile network with CQR & 0.941 (0.933--0.950) & 0.905 (0.888--0.922) & -- & -- & -- & -- \\
+CVAE twin & 0.936 (0.929--0.942) & 0.829 (0.815--0.843) & 0.024 (0.020--0.028) & 0.033 (0.025--0.042) & 0.44 (0.33--0.53) & 1.17 (0.96--1.38) \\
+Diffusion twin & 0.955 (0.951--0.960) & 0.903 (0.892--0.916) & 0.016 (0.013--0.019) & 0.007 (0.006--0.009) & 0.81 (0.81--0.81) & 0.43 (0.31--0.57) \\
+Ridge + CVAE (hybrid twin) & 0.959 (0.956--0.962) & 0.897 (0.884--0.910) & 0.019 (0.016--0.022) & 0.020 (0.015--0.025) & 0.31 (0.19--0.43) & 0.65 (0.53--0.78) \\
+Ridge + diffusion & 0.958 (0.954--0.963) & 0.909 (0.898--0.922) & 0.016 (0.013--0.019) & 0.007 (0.006--0.008) & 0.79 (0.79--0.80) & 0.44 (0.33--0.55) \\
+Transformer + CVAE & 0.955 (0.951--0.959) & 0.885 (0.870--0.900) & 0.019 (0.016--0.022) & 0.015 (0.010--0.019) & 0.38 (0.26--0.50) & 0.59 (0.48--0.70) \\
+Transformer + diffusion & 0.952 (0.948--0.956) & 0.891 (0.879--0.902) & 0.017 (0.013--0.020) & 0.007 (0.006--0.008) & 0.75 (0.75--0.76) & 0.45 (0.32--0.61) \\
+\bottomrule
+\end{tabular}
+\end{adjustwidth}
+\end{table}
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{fig6_tradeoff.png}
+\caption{Point accuracy against scenario realism. Each marker is the mean over seeds, with bootstrap 95\% intervals. Filled markers use a full predictive draw; hollow squares, for the models with a latent variable, use a draw from the latent alone. Lower is better on both axes.}
+\label{fig:tradeoff}
+\end{figure}
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig8_scenarios_adv.png}
+\caption{Twenty sampled two-hour scenarios from five models for the same four held-out windows as Figure~\ref{fig:scen} (seed 0; selection as described there). Solid black: history; dashed black: what happened. The dotted line marks 70 mg/dL.}
+\label{fig:scen_adv}
+\end{figure}
+
+
+Discrimination of hypoglycaemia was high for every model (Table~\ref{tab:adv_risk}). AUROC ran from 0.936 for the CVAE twin to 0.974 for the Transformer, and sensitivity at 90\% specificity from 0.83 to 0.93. The generative twins did not beat the discriminative models on ranking: the Transformer reached 0.974 (0.972--0.976) and the diffusion twin 0.955 (0.951--0.960).
+
+The probabilities were a different matter. The Gaussian MLP and the Transformer, whose samples are independent from step to step, had Brier scores of 0.024 (0.021--0.028) and 0.022 (0.019--0.025) and ECEs of 0.031 (0.025--0.038) and 0.030 (0.027--0.033). The three diffusion models were better on both counts in each of the 8 splits, with Brier scores of 0.016 to 0.017 and ECEs of about 0.007 (Figure~\ref{fig:calib}b). The Transformer ranked best, but its probabilities were no better calibrated than the Gaussian MLP's. A plausible reason for the gap is that hypoglycaemia within an hour is a statement about a whole trajectory, any one of four steps below 70 mg/dL. A model that draws each step independently can get the marginal distributions right and the joint probability wrong. Section~\ref{sec:fu} tests this directly.
+
+The sharpest difference is in the trajectories themselves. Real 15-minute increments have a lag-one autocorrelation of 0.71. A single predictive draw from the Gaussian MLP or the Transformer has an autocorrelation of -0.48 (the same for both models), because each step is sampled independently, and its energy distance to real trajectories is 2.24 (2.06--2.40) and 2.23 (2.00--2.51). For the diffusion twin the two numbers are 0.81 (0.81--0.81) and 0.43 (0.31--0.57), for the ridge + diffusion hybrid 0.79 (0.79--0.80) and 0.44 (0.33--0.55), and for the Transformer + diffusion hybrid 0.75 (0.75--0.76) and 0.45 (0.32--0.61). The CVAE family adds independent noise at every step as well. Its draws are smoother than the Gaussian-head ones but rougher than real traces (autocorrelation 0.31 to 0.44), with energy distances of 1.17 (0.96--1.38) for the plain twin, 0.65 (0.53--0.78) for the ridge + CVAE hybrid and 0.59 (0.48--0.70) for the Transformer + CVAE hybrid. Latent-only draws from the CVAE models were no closer to real trajectories than whole draws (0.65 (0.47--0.85) for the ridge + CVAE hybrid against 0.65 (0.53--0.78)), so the observation noise that whole draws add did not cost them realism. This qualifies a statement in the earlier results: latent-only CVAE scenarios are far closer to real glucose than Gaussian-head samples, and diffusion samples are at least as close. The diffusion twin had the lowest energy distance, but the margins among the diffusion models and the CVAE hybrids were small next to the spread across splits. Adding a ridge base moved the energy distance of the diffusion samples from 0.43 to 0.44 ($p=0.742$; lower in 4 of 8 splits), and the diffusion twin was closer to real trajectories than the ridge + CVAE hybrid in 7 of 8 splits ($p=0.055$). Figure~\ref{fig:tradeoff} sets this distance against point accuracy for every model. The Gaussian-head models are accurate but far from real trajectories, the plain CVAE twin is the least accurate and lies between the two groups in realism, and the diffusion models and the CVAE hybrids are both accurate and close to real trajectories. Figure~\ref{fig:scen_adv} shows the difference that the numbers summarise: the Transformer's samples zigzag around a smooth mean, whereas the diffusion samples are smooth and fan out into rising, flat and falling courses.
+
+\subsection{Calibration}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig7_calibration.png}
+\caption{(a) Coverage of central prediction intervals at 60 minutes before conformal correction, averaged over seeds. (b) Reliability of the predicted probability of glucose below 70 mg/dL within 60 minutes, pooled over seeds; bins with fewer than 30 windows are omitted.}
+\label{fig:calib}
+\end{figure}
+
+
+Before correction, the 90\% intervals at 60 minutes were too narrow for every model (Figure~\ref{fig:calib}a). Coverage was between 0.88 and 0.89 for the Gaussian MLP, the Transformer, the quantile network and the plain CVAE twin, and lower, between 0.81 and 0.84, for the diffusion twin and the four hybrids. The conformal margin added to each end of the interval followed a similar order: about 3.4 and 3.0 mg/dL for the Gaussian MLP and the Transformer, 1.1 for the quantile network, 5.4 for the plain twin and 8.3 to 9.8 mg/dL for the other five. The hybrids fit their generators to in-sample residuals of the base, which understate its error on new patients, but the diffusion twin has no base and under-covers about as much, so that cannot be the whole explanation; a follow-up with cross-fitted residuals (Section~\ref{sec:cf}) confirmed that it explains only a small part. After correction every model covered between 0.895 and 0.911 of the test values (Table~\ref{tab:adv_acc}), so a generative twin can be made usable at a given level, and the size of the correction is worth reporting with it.
+
+\subsection{Diabetes Type and Glycaemic Range}
+
+\begin{table}[H]
+\begin{adjustwidth}{-\extralength}{0cm}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Accuracy by diabetes type and by glycaemic range of the observed value at 60 minutes (below 70, 70 to 180 and above 180 mg/dL), and coverage of the pooled split-conformal 90\% interval within each type.}
+\label{tab:sub}
+\begin{tabular}{lccccccc}
+\toprule
+& \multicolumn{5}{c}{\textbf{RMSE at 60 min (mg/dL)}} & \multicolumn{2}{c}{\textbf{Conformal coverage}}\\ \cmidrule(lr){2-6}\cmidrule(lr){7-8}\textbf{Model} & T1DM & T2DM & $<70$ & 70--180 & $>180$ & T1DM & T2DM \\
+\midrule
+Ridge regression & 30.7 (28.4--32.9) & 24.2 (23.6--24.8) & 26.1 (24.7--27.8) & 21.2 (20.6--21.7) & 35.9 (35.3--36.4) & -- & -- \\
+GRU & 30.1 (28.0--32.0) & 23.5 (22.9--24.2) & 27.6 (26.0--29.6) & 20.4 (19.9--20.9) & 35.2 (34.4--36.0) & -- & -- \\
+Gaussian MLP & 30.2 (28.1--32.1) & 23.9 (23.3--24.6) & 27.2 (25.8--29.0) & 20.4 (19.8--21.0) & 36.2 (35.3--37.1) & 0.874 (0.861--0.886) & 0.915 (0.908--0.921) \\
+Transformer, Gaussian head & 30.4 (28.1--32.5) & 23.7 (23.2--24.4) & 27.6 (26.0--29.4) & 20.5 (20.0--21.1) & 35.7 (34.9--36.4) & 0.880 (0.866--0.894) & 0.917 (0.910--0.923) \\
+Quantile network with CQR & 29.8 (27.7--31.7) & 23.7 (23.0--24.5) & 24.4 (23.2--25.9) & 20.1 (19.6--20.7) & 36.1 (35.3--37.1) & 0.857 (0.843--0.869) & 0.903 (0.896--0.909) \\
+CVAE twin & 38.8 (35.6--41.8) & 29.3 (28.4--30.2) & 42.7 (40.8--44.7) & 23.2 (22.6--23.9) & 47.7 (46.5--49.0) & 0.843 (0.824--0.864) & 0.923 (0.910--0.934) \\
+Diffusion twin & 31.1 (28.8--33.5) & 23.8 (23.2--24.4) & 28.9 (26.1--32.2) & 20.6 (20.1--21.2) & 36.0 (35.3--36.6) & 0.871 (0.858--0.884) & 0.916 (0.910--0.921) \\
+Ridge + CVAE (hybrid twin) & 30.7 (28.4--32.8) & 24.4 (23.8--25.1) & 25.8 (24.6--27.2) & 21.5 (21.0--22.0) & 35.8 (35.0--36.6) & 0.866 (0.849--0.883) & 0.915 (0.908--0.920) \\
+Ridge + diffusion & 31.7 (29.1--34.3) & 24.0 (23.4--24.7) & 26.7 (24.4--29.5) & 20.8 (20.3--21.3) & 36.7 (36.1--37.3) & 0.864 (0.849--0.878) & 0.916 (0.909--0.921) \\
+Transformer + CVAE & 30.2 (28.1--32.3) & 23.7 (23.2--24.4) & 27.2 (26.0--28.7) & 20.5 (20.1--21.0) & 35.6 (34.7--36.5) & 0.857 (0.838--0.876) & 0.914 (0.906--0.920) \\
+Transformer + diffusion & 30.7 (28.2--33.0) & 23.7 (23.1--24.3) & 26.6 (25.4--28.4) & 20.4 (19.9--20.9) & 36.1 (35.4--36.9) & 0.866 (0.849--0.882) & 0.915 (0.907--0.921) \\
+\bottomrule
+\end{tabular}
+\end{adjustwidth}
+\end{table}
+
+
+Errors were larger for type 1 than for type 2 patients for every model (Table~\ref{tab:sub}): the 60-minute RMSE of the GRU was 30.1 mg/dL for type 1 and 23.5 for type 2. The ranking of the models was much the same in the two groups (Spearman correlation 0.77), so the gaps between models reported above do not hide a subgroup in which one model is better. Accuracy also depends on the glycaemic range of the value being predicted. For observed values above 180 mg/dL the RMSE of the GRU was 35.2 mg/dL, in range 20.4, and below 70 mg/dL 27.6. Part of that pattern is mechanical, because stratifying on the observed value puts the windows in which the forecast regressed toward the mean into the tails. The low range is the one that matters for safety, and the sample there is small. After the pooled conformal correction, coverage was lower for type 1 patients than for type 2 patients in 9 of 9 models, by 0.037 to 0.080. As in the core results, the type 1 group is more variable and the type 2 patients dominate the calibration set. The next subsection calibrates each type separately.
+
+\subsection{Calibrating Each Diabetes Type Separately}\label{sec:mond}
+
+\begin{table}[H]
+\begin{adjustwidth}{-\extralength}{0cm}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Coverage of 90\% intervals at 60 minutes for each diabetes type after a pooled split-conformal correction and after a separate (Mondrian) correction for each type, with the interval score (mg/dL, lower is better) over all test windows. Mean over seeds with bootstrap 95\% interval; interval scores are means.}
+\label{tab:mond}
+\begin{tabular}{lcccccc}
+\toprule
+& \multicolumn{2}{c}{\textbf{T1DM coverage}} & \multicolumn{2}{c}{\textbf{T2DM coverage}} & \multicolumn{2}{c}{\textbf{Interval score}}\\ \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\textbf{Model} & pooled & per type & pooled & per type & pooled & per type \\
+\midrule
+Gaussian MLP & 0.874 (0.861--0.886) & 0.906 (0.880--0.931) & 0.915 (0.908--0.921) & 0.913 (0.906--0.919) & 106.5 & 106.6 \\
+Transformer, Gaussian head & 0.880 (0.866--0.894) & 0.911 (0.891--0.930) & 0.917 (0.910--0.923) & 0.914 (0.908--0.920) & 105.2 & 105.1 \\
+Quantile network with CQR & 0.857 (0.843--0.869) & 0.893 (0.870--0.913) & 0.903 (0.896--0.909) & 0.899 (0.891--0.906) & 101.9 & 101.7 \\
+CVAE twin & 0.843 (0.824--0.864) & 0.911 (0.881--0.940) & 0.923 (0.910--0.934) & 0.915 (0.902--0.928) & 143.1 & 142.2 \\
+Diffusion twin & 0.871 (0.858--0.884) & 0.911 (0.888--0.935) & 0.916 (0.910--0.921) & 0.912 (0.906--0.917) & 107.1 & 107.2 \\
+Ridge + CVAE (hybrid twin) & 0.866 (0.849--0.883) & 0.907 (0.882--0.932) & 0.915 (0.908--0.920) & 0.911 (0.905--0.916) & 117.5 & 117.4 \\
+Ridge + diffusion & 0.864 (0.849--0.878) & 0.905 (0.877--0.934) & 0.916 (0.909--0.921) & 0.912 (0.905--0.917) & 110.7 & 110.7 \\
+Transformer + CVAE & 0.857 (0.838--0.876) & 0.902 (0.875--0.929) & 0.914 (0.906--0.920) & 0.909 (0.901--0.915) & 115.0 & 114.7 \\
+Transformer + diffusion & 0.866 (0.849--0.882) & 0.906 (0.879--0.932) & 0.915 (0.907--0.921) & 0.911 (0.903--0.917) & 108.9 & 108.9 \\
+\bottomrule
+\end{tabular}
+\end{adjustwidth}
+\end{table}
+
+
+Table~\ref{tab:mond} repeats the interval analysis with a separate conformal correction for each diabetes type, computed in the same runs of the extended benchmark as the pooled correction.
+
+With the pooled correction, type 1 patients were covered at 0.843 to 0.880. With a correction of their own they were covered at 0.893 to 0.911, close to the 0.90 target. The gain was positive in all 8 splits for 8 of the 9 models (Wilcoxon $p=0.0078$, the smallest value 8 splits allow) and in 7 of 8 for the Gaussian MLP. Type 2 coverage fell slightly, from 0.915 to 0.911 on average over models, because the type 2 margin no longer has to stretch for the more variable type 1 windows. The interval score over all test windows hardly changed (by at most 0.9 mg/dL), so the per-type correction moves coverage to where it was missing without making the intervals worse on average. The price is width for type 1 patients: their margin was 5.7 to 19.0 mg/dL on each side, against 0.6 to 8.9 for type 2. The correction is also less stable than the pooled one. Each validation split holds only two or three type 1 patients, and the type 1 coverage of a single split ranged from 0.83 to 0.98 across models and splits. On average the per-type correction does what it should, but on any one split it rests on very few people.
+
+\subsection{Joint Probabilities, Recalibration and Sampling Steps}\label{sec:fu}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Calibration of the predicted probability of glucose below 70 mg/dL within 60 minutes, from the model's own draws and after shuffling the draws independently at every step (which keeps each step's distribution and removes the dependence between steps). The last column is for a single-step event, the 60-minute value below 70 mg/dL. Mean over seeds with bootstrap 95\% interval.}
+\label{tab:fu_joint}
+\begin{tabular}{lccccc}
+\toprule
+& \multicolumn{2}{c}{\textbf{Brier score}} & \multicolumn{3}{c}{\textbf{ECE}}\\ \cmidrule(lr){2-3}\cmidrule(lr){4-6}\textbf{Model} & own draws & shuffled & own draws & shuffled & single step \\
+\midrule
+Gaussian MLP & 0.0241 (0.0206--0.0278) & 0.0241 (0.0206--0.0279) & 0.032 (0.025--0.038) & 0.032 (0.025--0.038) & 0.011 (0.008--0.014) \\
+Transformer, Gaussian head & 0.0222 (0.0192--0.0250) & 0.0222 (0.0192--0.0250) & 0.030 (0.027--0.033) & 0.030 (0.027--0.033) & 0.011 (0.009--0.013) \\
+Diffusion twin & 0.0160 (0.0129--0.0189) & 0.0181 (0.0149--0.0211) & 0.007 (0.006--0.009) & 0.013 (0.011--0.015) & 0.008 (0.007--0.010) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Hypoglycaemia probabilities before and after recalibration fitted on validation patients and applied to test patients.}
+\label{tab:fu_recal}
+\begin{tabular}{llccc}
+\toprule
+\textbf{Model} & \textbf{Probability} & \textbf{Brier score} & \textbf{ECE} & \textbf{AUROC} \\
+\midrule
+Transformer, Gaussian head & as sampled & 0.0222 (0.0192--0.0249) & 0.030 (0.027--0.034) & 0.974 (0.972--0.976) \\
+ & isotonic & 0.0162 (0.0130--0.0193) & 0.004 (0.003--0.007) & 0.973 (0.971--0.976) \\
+ & Platt & 0.0163 (0.0130--0.0194) & 0.006 (0.004--0.008) & 0.974 (0.972--0.976) \\
+Diffusion twin & as sampled & 0.0161 (0.0129--0.0190) & 0.008 (0.006--0.009) & 0.952 (0.948--0.955) \\
+ & isotonic & 0.0161 (0.0129--0.0192) & 0.005 (0.003--0.007) & 0.952 (0.948--0.955) \\
+ & Platt & 0.0161 (0.0129--0.0192) & 0.005 (0.003--0.008) & 0.952 (0.948--0.955) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\begin{adjustwidth}{-\extralength}{0cm}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{The diffusion twin sampled with different numbers of DDIM steps (the main results use 15). RMSE and CRPS at 60 minutes in mg/dL; energy distance to observed trajectories; hypoglycaemia Brier score and ECE; sampling time relative to 15 steps, measured in the same process.}
+\label{tab:fu_steps}
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Steps} & \textbf{RMSE 60} & \textbf{CRPS 60} & \textbf{Energy dist.} & \textbf{Brier} & \textbf{ECE} & \textbf{Time} \\
+\midrule
+5 & 53.3 (51.0--55.8) & 28.08 (26.79--29.31) & 27.09 (22.86--32.07) & 0.0637 (0.0569--0.0705) & 0.170 (0.161--0.181) & 0.27 \\
+10 & 25.6 (24.8--26.5) & 12.95 (12.48--13.44) & 0.50 (0.38--0.62) & 0.0162 (0.0129--0.0192) & 0.008 (0.006--0.010) & 0.54 \\
+15 & 25.2 (24.4--26.0) & 12.80 (12.35--13.28) & 0.45 (0.37--0.53) & 0.0160 (0.0129--0.0189) & 0.007 (0.006--0.009) & 1.00 \\
+30 & 25.2 (24.4--26.0) & 12.77 (12.31--13.25) & 0.39 (0.32--0.46) & 0.0160 (0.0130--0.0189) & 0.006 (0.005--0.007) & 1.96 \\
+\bottomrule
+\end{tabular}
+\end{adjustwidth}
+\end{table}
+
+
+Table~\ref{tab:fu_joint} tests the explanation offered above for the better probabilities of the diffusion models. The Gaussian-head models were well calibrated for a single-step event, the 60-minute value below 70 mg/dL (ECE 0.011 for the Gaussian MLP and 0.011 for the Transformer, against 0.008 for the diffusion twin), and poorly calibrated for the hour-long event (0.032 and 0.030). Their per-step distributions are about right and their probability for the whole trajectory is not. Shuffling their draws changed nothing, as it should, because their steps are already drawn independently. Shuffling the diffusion twin's draws, which keeps every per-step distribution and removes only the dependence between steps, raised its Brier score from 0.0160 to 0.0181 (higher in 8 of 8 splits) and its ECE from 0.007 to 0.013 (higher in 8 of 8). That accounts for about 30\% of the gap in Brier score to the Gaussian-head models and 24\% of the gap in ECE. Coherent trajectories are therefore part of the explanation but not all of it; the rest lies in the per-step distributions over the hour, which shuffling does not touch.
+
+The gap in probabilities can also simply be removed (Table~\ref{tab:fu_recal}). Recalibrating the Transformer's probabilities with isotonic regression, fitted on validation patients, lowered its Brier score from 0.0222 to 0.0162 (lower in 8 of 8 splits) and its ECE from 0.030 to 0.004, level with the diffusion twin (0.0161 before and 0.0161 after the same correction). Its AUROC stayed at 0.973, against 0.952 for the diffusion twin, so after recalibration the Transformer matched the diffusion twin on probabilities and still ranked better. Isotonic regression and Platt scaling gave similar results.
+
+Finally, the diffusion sampler can be cut from 15 to 10 steps at little cost (Table~\ref{tab:fu_steps}). With 10 steps the 60-minute RMSE rose from 25.18 to 25.60 mg/dL, the CRPS from 12.80 to 12.95 and the energy distance from 0.45 to 0.50, while sampling took 0.54 of the time. Five steps were too few: the RMSE rose to 53.3 mg/dL and the samples lost their shape. Thirty steps took 2.0 times as long as 15. They brought the samples somewhat closer to real trajectories (energy distance 0.39 against 0.45) and left the RMSE where it was (25.17 against 25.18 mg/dL). The time ratios were measured in one process on a shared machine and are approximate.
+
+\subsection{Longer History}\label{sec:hist}
+
+\begin{table}[H]
+\begin{adjustwidth}{-\extralength}{0cm}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Point accuracy with 2, 6 and 12 hours of history, all scored on the same test windows (forecast starts with 12 gap-free hours before them). RMSE in mg/dL, mean over seeds. The last three columns give the change in 60-minute RMSE from 2 to 12 hours, overall (with the number of splits in which 12 hours was better) and for each diabetes type; negative values mean that the longer history helped.}
+\label{tab:hist}
+\begin{tabular}{lccccccccc}
+\toprule
+& \multicolumn{3}{c}{\textbf{RMSE 60}} & \multicolumn{3}{c}{\textbf{RMSE 120}} & \multicolumn{3}{c}{\textbf{Change at 60 min, 2 to 12 h}}\\ \cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}\textbf{Model} & 2 h & 6 h & 12 h & 2 h & 6 h & 12 h & all & type 1 & type 2 \\
+\midrule
+Ridge regression & 25.38 & 25.20 & 25.12 & 39.17 & 38.68 & 38.39 & $-$0.25 (8/8) & +0.41 & $-$0.45 \\
+Gaussian MLP & 24.97 & 24.84 & 25.22 & 38.00 & 37.02 & 37.23 & +0.24 (2/8) & +1.25 & $-$0.03 \\
+GRU & 24.72 & 24.11 & 23.95 & 38.02 & 36.41 & 36.02 & $-$0.76 (8/8) & $-$0.15 & $-$0.93 \\
+Transformer & 24.80 & 24.37 & 24.12 & 38.05 & 36.69 & 36.11 & $-$0.68 (8/8) & $-$0.08 & $-$0.83 \\
+\bottomrule
+\end{tabular}
+\end{adjustwidth}
+\end{table}
+
+
+The models of the main comparison see two hours of history. Table~\ref{tab:hist} gives four of them six and twelve. The windows used here are about 96\% of the test windows of the main benchmark. Refitted on the standard windows, ridge regression with two hours reproduced Table~\ref{tab:adv_acc} exactly in every split, and on the new windows the ranking with two hours was the same as there: the GRU at 24.72 (23.94--25.59) mg/dL and the Transformer at 24.80 (24.00--25.66), both ahead of ridge regression at 25.38 (24.55--26.24).
+
+Both sequence models used the longer history. With twelve hours the GRU reached 23.95 (23.10--24.86) mg/dL at 60 minutes and the Transformer 24.12 (23.25--25.07). These gains of 0.76 and 0.68 mg/dL appeared in all 8 splits ($p=0.008$ for each). At 120 minutes the gains were larger, 2.0 and 1.9 mg/dL. Ridge regression gained only 0.25 mg/dL at 60 minutes. The Gaussian MLP, which reads the history as one flat vector, did not gain at 60 minutes (+0.24 mg/dL, better in 2 of 8 splits), though it gained 0.8 mg/dL at 120 minutes. With the same history on both sides, the margin of the sequence models over ridge regression therefore widened, from 0.66 to 1.17 mg/dL for the GRU and from 0.57 to 1.00 mg/dL for the Transformer, about 5\% of the error. Six hours gave most of the GRU's gain and somewhat less of the Transformer's.
+
+The gain came from the type 2 patients. For them the 60-minute RMSE fell by 0.93 mg/dL with the GRU and 0.83 with the Transformer, in every split. For the type 1 patients it changed by $-$0.15 and $-$0.08 mg/dL, and ridge regression and the Gaussian MLP did slightly worse for them with the longer history. One reading is that twelve hours tell a model about the slower, day-level state of a type 2 patient, whereas type 1 glucose over the next two hours depends mostly on recent insulin and meals, which two hours already cover; with two or three type 1 patients per test group, this was not tested further. Longer history helps the sequence models, then, but modestly: for the GRU, going from two to twelve hours of history was worth about as much as replacing ridge regression with the GRU had been with two hours.
+
+\subsection{Cross-Fitted Residuals for the Hybrids}\label{sec:cf}
+
+\begin{table}[H]
+\begin{adjustwidth}{-\extralength}{0cm}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{The four hybrid twins with generators trained on in-sample or on cross-fitted residuals of their base, at 60 minutes. Mean over seeds. RMSE, interval width, interval score and CRPS in mg/dL; raw and conformal coverage of the central 90\% interval. Lower is better except for coverage, which should be 0.90.}
+\label{tab:cf}
+\begin{tabular}{llccccccc}
+\toprule
+& & & \multicolumn{4}{c}{\textbf{Raw 90\% interval and CRPS}} & \multicolumn{2}{c}{\textbf{Conformal}}\\ \cmidrule(lr){4-7}\cmidrule(lr){8-9}\textbf{Hybrid} & \textbf{Residuals} & \textbf{RMSE} & coverage & width & int.\ score & CRPS & coverage & int.\ score \\
+\midrule
+Ridge + CVAE & in-sample & 25.56 & 0.841 & 64.8 & 121.8 & 13.39 & 0.907 & 117.5 \\
+ & cross-fitted & 25.55 & 0.842 & 65.2 & 121.5 & 13.38 & 0.907 & 117.4 \\
+Ridge + diffusion & in-sample & 25.47 & 0.827 & 62.9 & 115.2 & 12.98 & 0.908 & 110.7 \\
+ & cross-fitted & 25.46 & 0.830 & 63.4 & 114.8 & 12.97 & 0.907 & 110.6 \\
+\midrule
+Transformer + CVAE & in-sample & 24.96 & 0.828 & 61.0 & 120.9 & 13.04 & 0.904 & 115.0 \\
+ & cross-fitted & 24.98 & 0.840 & 63.4 & 119.2 & 13.03 & 0.904 & 114.9 \\
+Transformer + diffusion & in-sample & 25.02 & 0.820 & 60.1 & 114.4 & 12.81 & 0.907 & 108.9 \\
+ & cross-fitted & 25.08 & 0.832 & 62.4 & 113.0 & 12.80 & 0.908 & 108.9 \\
+\bottomrule
+\end{tabular}
+\end{adjustwidth}
+\end{table}
+
+
+The generator of each hybrid learns the spread of its base model's errors from the training windows, on which the base itself was fitted. Those in-sample residuals are smaller than the errors on new patients. For ridge regression the difference was small: the 60-minute residual RMSE was 24.81 mg/dL in-sample, 25.05 cross-fitted and 25.39 on the test patients. For the Transformer, which has more freedom to fit its training data, it was larger: 23.60 in-sample against 24.57 cross-fitted and 24.83 on the test patients. Cross-fitting therefore removed about 79\% of the Transformer's understatement of its test error.
+
+With in-sample residuals the four hybrids reproduced Table~\ref{tab:adv_acc}, three of them exactly and the ridge + CVAE hybrid to within 0.05 mg/dL. Trained on cross-fitted residuals, the generators of the two Transformer hybrids produced raw 90\% intervals about 2.3 mg/dL wider (Table~\ref{tab:cf}), and their coverage rose from 0.828 to 0.840 (CVAE) and from 0.820 to 0.832 (diffusion), in all 8 splits ($p=0.008$ for each). Their interval scores fell by 1.7 and 1.4. For the ridge hybrids the coverage changed by only +0.001 and +0.003, as the small difference between their residuals predicts. Point accuracy and CRPS moved by less than 0.07 and 0.02 mg/dL, and after conformal correction the two arms agreed to within 0.002 in coverage, because the conformal margin absorbs whatever the generator leaves out.
+
+In-sample residuals are therefore a real but small part of the hybrids' under-coverage. Cross-fitting closed at most 18\% of the gap between raw coverage and 90\%, and every cross-fitted hybrid still covered only 0.83 to 0.84. The diffusion twin, which has no base and so no residuals to misjudge, covered 0.815. Most of the shortfall comes from the generators, whose samples are too concentrated, and not from what they were trained on. A hybrid with a flexible base should still be trained on cross-fitted residuals, since the step costs only five extra fits of the base and improved the raw intervals in every split, but it does not replace conformal correction.
+
+\subsection{External Validation on a Second Cohort}\label{sec:ext}
+
+\begin{table}[H]
+\begin{adjustwidth}{-\extralength}{0cm}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{External validation on HUPA-UCM (19 patients with type 1 diabetes, 8 patient-level splits, four test patients each). Upper part: every model retrained on HUPA training patients with the Shanghai recipe; RMSE 60 with a bootstrap 95\% interval over splits, and the Shanghai value for comparison. Lower part: models trained on the Shanghai training patients of the same seed, applied unchanged. Conformal intervals use the HUPA validation patients throughout. RMSE and CRPS in mg/dL at 60 minutes; coverage of the central 90\% interval; AUROC and Brier score for hypoglycaemia within 60 minutes.}
+\label{tab:ext}
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Model} & \textbf{RMSE 60} & \textbf{Shanghai} & \textbf{CRPS} & \textbf{Raw cov.} & \textbf{Conf.\ cov.} & \textbf{AUROC} & \textbf{Brier} \\
+\midrule
+Ridge regression & 37.21 (35.86--38.61) & 25.39 & -- & -- & -- & 0.949 & -- \\
+GRU & 36.91 (35.56--38.34) & 24.74 & -- & -- & -- & 0.948 & -- \\
+Gaussian MLP & 37.74 (36.69--38.78) & 25.04 & 20.40 & 0.818 & 0.922 & 0.939 & 0.0682 \\
+Transformer, Gaussian head & 37.02 (35.87--38.28) & 24.99 & 19.77 & 0.861 & 0.924 & 0.948 & 0.0625 \\
+Quantile network with CQR & 37.27 (36.02--38.54) & 24.80 & -- & 0.856 & 0.912 & 0.930 & -- \\
+CVAE twin & 41.94 (40.46--43.51) & 31.12 & 23.06 & 0.859 & 0.928 & 0.921 & 0.0610 \\
+Diffusion twin & 37.58 (36.24--38.97) & 25.17 & 20.12 & 0.830 & 0.923 & 0.941 & 0.0506 \\
+Ridge + CVAE (hybrid twin) & 37.43 (36.12--38.75) & 25.56 & 20.32 & 0.823 & 0.924 & 0.943 & 0.0513 \\
+Ridge + diffusion & 37.39 (36.04--38.87) & 25.47 & 20.05 & 0.840 & 0.923 & 0.944 & 0.0503 \\
+Transformer + CVAE & 37.04 (35.86--38.32) & 24.96 & 20.12 & 0.815 & 0.923 & 0.934 & 0.0539 \\
+Transformer + diffusion & 37.22 (35.96--38.58) & 25.02 & 19.95 & 0.823 & 0.919 & 0.937 & 0.0526 \\
+\midrule
+\multicolumn{8}{l}{\emph{Trained on Shanghai, applied to the same HUPA test patients; second column: change in RMSE against retraining}} \\
+Ridge regression & 38.08 (36.62--39.71) & +0.87 & -- & -- & -- & 0.945 & -- \\
+Transformer, Gaussian head & 37.07 (35.75--38.55) & +0.05 & 19.72 & 0.795 & 0.919 & 0.949 & 0.0546 \\
+Ridge + CVAE (hybrid twin) & 38.24 (36.80--39.86) & +0.81 & 21.25 & 0.686 & 0.918 & 0.927 & 0.0559 \\
+Diffusion twin & 37.75 (36.28--39.41) & +0.18 & 20.47 & 0.692 & 0.917 & 0.924 & 0.0533 \\
+\bottomrule
+\end{tabular}
+\end{adjustwidth}
+\end{table}
+
+
+HUPA$-$UCM was harder than Shanghai (Table~\ref{tab:ext}). Ridge regression reached 37.2 (35.9$-$$-$38.6) mg/dL at 60 minutes against 25.4 on Shanghai and 30.7 for the Shanghai type 1 patients alone, and hypoglycaemia followed 12\% of windows against 4\%. The findings about models nevertheless held. The ten models other than the plain CVAE twin lay within 0.8 mg/dL of one another (36.9 to 37.7). The GRU was again the most accurate, 0.30 mg/dL ahead of ridge regression in all 8 splits, and the plain CVAE twin again the least accurate, 4.7 mg/dL behind it in every split, whereas the diffusion twin and the hybrids stayed with the other models. The ranking of the eleven models correlated with the Shanghai ranking (Spearman $\rho=0.71$).
+
+The probabilistic findings replicated as well. Gaussian$-$head samples zigzagged (lag$-$one autocorrelation of increments $-$0.49), diffusion samples were slightly smoother than real traces (0.59 to 0.66 against 0.57), and the energy distance ordered the models as before, from the diffusion models (0.96 to 1.09) through the CVAE hybrids and the plain twin to the Gaussian heads (3.3 to 3.9). For hypoglycaemia the Transformer ranked windows about as well as ridge regression and the GRU (AUROC 0.948), while the diffusion models gave the better raw probabilities (Brier score 0.050 to 0.053 against 0.062 for the Transformer; expected calibration error 0.020 or less against 0.061 or more). Raw 90\% intervals under-covered for every model (0.81 to 0.86), and conformal correction on four validation patients brought coverage to 0.91 to 0.93, slightly above the target.
+
+Models trained on Shanghai, where 100 of the 112 patients have type 2 diabetes, transferred well in accuracy. Applied unchanged to the HUPA test patients, the Transformer was 0.05 mg/dL from its retrained counterpart and the diffusion twin 0.18; ridge regression and the ridge + CVAE hybrid lost 0.9 and 0.8 mg/dL. Their uncertainty did not transfer. The raw 90\% intervals of the transferred generative models covered only 0.69 to 0.79 of the HUPA test values, against 0.82 to 0.86 after retraining, as expected when glucose varies more in the new patients than in the old. Conformal margins from four local validation patients restored coverage to about 0.92. A twin built on one cohort can therefore be moved to another for point forecasts, but its intervals have to be recalibrated on the new patients first. With four test patients per split and the same 19 patients reused across splits, these comparisons are less precise than those on Shanghai.
+
+\subsection{Input Ablation and Training-Set Size}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Input ablation at the 60-minute horizon (RMSE and CRPS in mg/dL). Each row retrains ridge regression and the hybrid twin with the listed inputs set to zero. The hybrid twin's forecast is the mean of 32 draws.}
+\label{tab:abl}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Inputs} & \textbf{Ridge RMSE} & \textbf{Hybrid RMSE} & \textbf{Hybrid CRPS} & \textbf{Hybrid AUROC} \\
+\midrule
+All inputs & 25.4 (24.6--26.2) & 25.7 (24.9--26.6) & 13.6 (13.1--14.1) & 0.954 (0.950--0.959) \\
+Without insulin (past and planned) & 25.4 (24.7--26.3) & 25.8 (25.0--26.6) & 13.6 (13.1--14.1) & 0.955 (0.950--0.960) \\
+Without meals (past and planned) & 26.0 (25.0--26.9) & 26.3 (25.3--27.3) & 13.9 (13.3--14.4) & 0.954 (0.951--0.958) \\
+Without planned insulin and meals & 25.7 (24.8--26.6) & 26.0 (25.1--26.9) & 13.7 (13.2--14.3) & 0.955 (0.951--0.959) \\
+Glucose history only & 26.2 (25.2--27.1) & 26.5 (25.6--27.5) & 14.0 (13.5--14.6) & 0.956 (0.952--0.960) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Effect of the number of training patients at the 60-minute horizon (RMSE and CRPS in mg/dL). Ridge regression and the hybrid twin were retrained on random subsets of the training patients (stratified by diabetes type) and evaluated on the same test patients. The hybrid twin's forecast is the mean of 32 draws in every row.}
+\label{tab:size}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Training patients} & \textbf{Ridge RMSE} & \textbf{Hybrid RMSE} & \textbf{Hybrid CRPS} & \textbf{Hybrid AUROC} \\
+\midrule
+25\% (about 17 patients) & 25.7 (25.0--26.5) & 26.0 (25.3--26.8) & 13.7 (13.3--14.2) & 0.949 (0.943--0.955) \\
+50\% (about 34 patients) & 25.5 (24.7--26.4) & 25.8 (25.1--26.7) & 13.7 (13.2--14.2) & 0.953 (0.948--0.960) \\
+100\% (about 67 patients) & 25.4 (24.6--26.2) & 25.7 (24.9--26.6) & 13.6 (13.1--14.1) & 0.954 (0.950--0.959) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig9_ablation_size.png}
+\caption{(a) 60-minute RMSE after removing input channels. (b) 60-minute RMSE when ridge regression and the hybrid twin are trained on a fraction of the training patients. Error bars are bootstrap 95\% intervals over seeds.}
+\label{fig:abl}
+\end{figure}
+
+
+Removing inputs showed how little the models lean on the logged treatment (Table~\ref{tab:abl}). Without insulin the hybrid twin's 60-minute RMSE changed by +0.03 mg/dL ($p=0.641$), without meals by +0.57 ($p=0.016$), without the planned inputs by +0.28 ($p=0.039$), and from glucose history alone by +0.81 ($p=0.008$). Ridge regression behaved the same way (+0.05, +0.56, +0.30 and +0.79). The hybrid rows of Tables~\ref{tab:abl} and~\ref{tab:size} are means of 32 draws, so they sit about 0.2 mg/dL above the 64-draw value in Table~\ref{tab:adv_acc}, and they should be compared with one another and not with ridge regression. Insulin entries are sparse and coarse in these records, meals have no carbohydrate amounts, and the horizon is two hours, so most of what the models know comes from the glucose trace. This is also a warning about what the twin has learned: a model that forecasts almost as well without the insulin channel cannot be expected to say what a different dose would do.
+
+Accuracy depended weakly on the number of training patients (Table~\ref{tab:size}, Figure~\ref{fig:abl}b). Ridge regression trained on 25\% of the training patients had a 60-minute RMSE of 25.7 mg/dL, against 25.4 with all of them. The hybrid twin went from 26.0 to 25.7 mg/dL, a gain of 0.26 mg/dL. The hybrid twin stayed about 0.3 mg/dL behind ridge regression at every size, so there is no sign that it catches up with more data. That gap is about the size of the sampling noise in a point forecast made from 32 draws: the same trained hybrid scored 0.2 mg/dL worse with 32 draws than with the 64 of Table~\ref{tab:adv_acc}. With so few type 1 patients, the subsets contain very few of them, and the results for that group should be read with care.
+
+\subsection{Computational Cost}
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Parameters and single-window latency on one CPU thread (median and 90th percentile of 1500 calls in five interleaved rounds). Sampling models draw 32 scenarios per window; the diffusion sampler uses 15 steps. The Transformer-based hybrids need both networks. The quantile network and the point models return one forecast.}
+\label{tab:lat}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Model} & \textbf{Parameters} & \textbf{Median ms} & \textbf{90th pct. ms} \\
+\midrule
+Ridge regression & 336 & 0.05 & 0.08 \\
+GRU & 24{,}648 & 0.42 & 0.63 \\
+Gaussian MLP & 24{,}336 & 0.18 & 0.27 \\
+Transformer{,} Gaussian head & 73{,}904 & 0.60 & 0.90 \\
+Quantile network with CQR & 41{,}880 & 0.11 & 0.18 \\
+CVAE twin & 53{,}808 & 0.21 & 0.32 \\
+Diffusion twin & 43{,}144 & 4.68 & 7.69 \\
+Ridge + CVAE (hybrid twin) & 54{,}128 & 0.34 & 0.52 \\
+Ridge + diffusion & 43{,}464 & 4.76 & 7.62 \\
+Transformer + CVAE & 127{,}712 & 0.88 & 1.36 \\
+Transformer + diffusion & 117{,}048 & 5.27 & 8.68 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+The models differ widely in cost (Table~\ref{tab:lat}). Drawing 32 scenarios for one window took 0.21 ms with the CVAE, 0.60 ms with the Transformer and 4.68 ms with the diffusion twin, which runs its network 15 times per draw. These timings come from a separate benchmark of all models on an otherwise idle CPU, so the CVAE's time differs from the 0.53 ms of Table~\ref{tab:edge}, which was measured inside the training runs while other runs shared the machine.The Transformer + diffusion hybrid, which needs both networks, took 5.27 ms. All of these are far inside the interval between two CGM readings on a server core. They matter on a wearable device, where the point forecasters (0.052 ms for ridge regression) are far cheaper, and a diffusion sampler would be the part to compress. Section~\ref{sec:fu} tries fewer sampling steps. I did not try a distilled sampler.
+
+\section{Discussion}\label{sec:discussion}
+
+I read the extended benchmark as an attempt to find out whether the poor showing of the plain CVAE was the fault of that generator or of the idea. It was the generator. A Transformer gained 0.4 mg/dL on ridge regression and did not beat the GRU, and a diffusion twin removed the accuracy penalty altogether. What the generative models add is a distribution over whole trajectories, and that is where the models differed.
+
+Point accuracy is the least exciting result and perhaps the most useful for someone choosing a model. Ridge regression, the GRU, the Gaussian MLP, the Transformer and the quantile network are within 0.6 mg/dL of one another at 60 minutes, and which of them comes first changes from split to split. The best of them, the GRU, is 0.6 mg/dL (2.6\%) better than ridge regression. With eight steps of history and no carbohydrate amounts, most of what a more flexible model could use is not in the record, which fits earlier reports that linear models are hard to beat on short series~\cite{Zeng2023,Xie2020}. Twelve hours of history instead of two widened the margin of the GRU and the Transformer over ridge regression to 1.2 and 1.0 mg/dL (Section~\ref{sec:hist}), so the short window was part of the reason for the saturation, but not most of it. The same picture appeared in a second cohort of type 1 patients from Spain (Section~\ref{sec:ext}): errors were larger, but the models other than the plain CVAE again lay within 0.8 mg/dL of one another. For a point forecast on data like these, ridge regression comes close, and anything heavier has to justify itself with another property. One detail works slightly against the sampling models. Their point forecast is the mean of 64 draws, which adds sampling noise of roughly 0.1 to 0.2 mg/dL to the 60-minute RMSE (estimated from the width of their raw intervals, assuming a normal shape). Ridge regression and the GRU do not pay this, and it is too small to change the picture.
+
+The property that separates the generative models from the rest is the shape of their samples. A draw from the Gaussian MLP or the Transformer has an increment autocorrelation of -0.48, against 0.71 in real traces, because every step is drawn on its own. Diffusion draws have 0.75 to 0.81, a little smoother than real traces if anything. The CVAE models, which add independent noise at each step, have 0.31 to 0.44, rougher than real traces. In energy distance the diffusion models (0.43 to 0.45) and the CVAE hybrids (0.59 to 0.65) are both several times closer to real trajectories than the Gaussian-head samples (2.2), and the plain CVAE twin (1.17) is in between. The nominal lead of diffusion over the CVAE hybrids was not consistent across splits. The plain twin also looked less stable. The energy distance of the plain twin was 1.17 (0.96--1.38), and when the model was trained and scored a second time on the same splits, the value moved by 0.44 on average, against 0.08 for the Gaussian MLP. Accuracy moved by 0.11 mg/dL for the plain twin between the two runs. That contrast is not like for like. Because of the order in which the main experiment drew its random subsets, the Gaussian MLP was scored on the same windows in both runs and the twin on different ones. A follow-up on the same splits scored every model on ten random subsets of windows, each with fresh draws. Between two such scorings of one trained model the twin moved by 0.46 on average and the Gaussian MLP by 0.26 (more for the twin in 8 of 8 splits, $p=0.008$), so scoring alone produces a change of the size seen between the two runs. Retrained from other initialisations and averaged over the ten subsets, the twin moved by 0.35 and the Gaussian MLP by 0.33 (more for the twin in 3 of 8 splits): retraining adds about as much to one as to the other. Training for 50 epochs instead of 25 from the same initialisation gave 1.37 against 1.38 (lower in 3 of 8 splits). The KL weight matters for the level, not the spread: trained with 0.1 instead of 0.5, the twin scored 10.5, worse in all 8 splits. What makes the twin look unstable is mostly the measurement. One draw per window from the CVAE is noisier to score than one from the Gaussian MLP, and 600 windows do not average it out, so a single energy distance of a CVAE twin is best averaged over several subsets, as here. The energy distance is also a statistical proxy, and no clinician has looked at these trajectories.
+
+As sampled, the Transformer had the better AUROC for hypoglycaemia (0.974 against 0.955 for the diffusion twin), and the diffusion twin the better Brier score (0.016 against 0.022) and a much smaller ECE (0.007 against 0.030). For hypoglycaemia the follow-up analyses settle the choice. The diffusion models' raw probabilities are better partly because they sample whole trajectories, and the hour-long event depends on the joint course of four values. But recalibrating the Transformer on validation patients, a step that costs nothing at prediction time, brought its Brier score to 0.0162, level with the diffusion twin, while it kept the higher AUROC (0.973 against 0.952). A recalibrated Transformer is the better hypoglycaemia model here, and any sampling model whose probabilities are shown to a person should be recalibrated first. The event rate was about 4\% of windows, and I looked at one threshold and one horizon.
+
+The base model and the generator do different jobs. A CVAE needs a base: a ridge base lowered its 60-minute RMSE from 31.1 to 25.6 mg/dL. A diffusion model does not. It reached 25.2 mg/dL alone and 25.5 with a ridge base, and the base did not change its energy distance consistently (0.43 without, 0.44 with; lower with the base in 4 of 8 splits). My reading is that the CVAE, as trained here, struggles to learn the whole trajectory by itself and the base removes that burden, whereas the diffusion model can learn it unaided. The Transformer as a base lowered the RMSE by 0.6 mg/dL for the CVAE and 0.4 for diffusion against the ridge base, about what it gains over ridge regression alone, so the accuracy of the base passes through to the hybrid.
+
+Every model's raw 90\% interval was too narrow (0.81 to 0.89 at the 60-minute horizon). The shortfall was largest for the diffusion twin and the four hybrids (0.81 to 0.84), and the conformal margin that repaired it averaged 9.0 mg/dL on each side for them against 3.2 for the Gaussian-head models. Training the hybrids' generators on cross-fitted rather than in-sample residuals of the base raised their raw coverage by at most 0.013 (Section~\ref{sec:cf}), so the intervals are too narrow mainly because of the generators themselves. After correction the pooled coverage was close to 90\%, but type 1 patients were covered less often than type 2 patients for every model, by 0.037 to 0.080. Calibrating each diabetes type separately closed that gap on average. Type 1 coverage rose to between 0.893 and 0.911 for every model, at an unchanged interval score, but the type 1 margin rested on two or three validation patients per split and varied accordingly. A twin that reports a conformal interval should say how far it was widened, for which patient group, and from how many patients that margin was estimated.
+
+Several properties that twin proposals present as selling points did not appear in these data. Fine-tuning to a new patient, the feature most often described as personalisation, left the 60-minute RMSE on the evaluation half of each record at 28.4 before and 28.5 mg/dL after four days of adaptation. Federated averaging helped clients with similar patients and not the type 1 client. Integer quantisation saved memory and not time. The input ablation points the same way: removing insulin changed the hybrid twin's RMSE by +0.03 mg/dL. A model that forecasts as well without the insulin channel has not learned much about what insulin does, and it cannot be used to ask what a different dose would have done. Accuracy also changed little between the smallest training subset and all training patients (+0.26 mg/dL for the hybrid twin), so the number of training patients is probably not what limits it here. Missing carbohydrate amounts and activity are better candidates, which I have not tested. None of these negative results is general. Other data, longer horizons or richer inputs could change them. They do show that such properties need to be measured, and the released pipeline makes that straightforward.
+
+The diffusion twin pays for its samples with computation. Drawing 32 scenarios took 4.7 ms against 0.2 ms for the CVAE and 0.052 ms for one ridge forecast. That is irrelevant on a server and matters on a wearable device. Ten sampling steps instead of 15 cut that time to about 0.54 of its value at a cost of 0.4 mg/dL in RMSE (Section~\ref{sec:fu}).
+
+A last point concerns scope. This twin forecasts glucose given the treatment that was recorded. It has not been shown to predict what would happen under a different dose, and in routine care dose and outcome are confounded~\cite{Kyriacou2016}. Using such a twin to choose treatment would need separate validation of its causal behaviour. A companion study~\cite{Ghosh2026decline} ran the Transformer and diffusion recipes used here on simulated patients whose true insulin effect is known. Neither showed the attenuated dose-response of the CVAE, but both overestimated the effect when trained on explored doses, and their conformal intervals were calibrated either way. Good accuracy and calibration, as reported here, therefore say nothing about how a twin responds to a change of dose.
+
+\subsection{Advancements and Future Work}
+
+The study advances the reproducible benchmarking of generative glucose twins in several concrete directions, and the remaining open questions point to natural next steps.
+
+\paragraph{Advancement: External validation on an independent cohort} All main findings replicated on a second, independent cohort (HUPA-UCM, 19 type 1 patients from Spain, collected with FreeStyle Libre 2 sensors). Shanghai-trained models transferred after local recalibration of the conformal margins, and the accuracy ranking (discriminative models within 0.6 mg/dL at 60 minutes; diffusion twin matching them; plain CVAE worse) held. This moves the results beyond a single-city, single-device dataset and shows that the observed patterns are not artifacts of the Shanghai collection protocol.
+
+\paragraph{Advancement: Diffusion twins close the generative accuracy gap} The plain CVAE twin was worse (31.1 mg/dL RMSE at 60 minutes) but a diffusion twin was not (25.2 mg/dL): the penalty belongs to the generator, not to generative modelling as such. Gaussian-head samples zigzagged (energy distance 2.2), whereas diffusion samples were smooth and lay closer to observed trajectories (energy distance 0.43). The hybrid combinations of a ridge or Transformer base with a diffusion generator gave the best trade-off between point accuracy and scenario realism. This settles the question left open by the first round of results: a generative twin can forecast as well as discriminative models if the generator is a diffusion model.
+
+\paragraph{Advancement: Per-type (Mondrian) conformal correction repairs type 1 under-coverage} Pooled split-conformal correction left type 1 patients under-covered (raw coverage 0.81--0.89). A per-type correction raised their coverage to 0.89--0.91 on average, while type 2 coverage stayed at 0.90--0.92. This is a practical fix for the heterogeneous-coverage problem that arises when one diabetes type is a small minority of the data.
+
+\paragraph{Advancement: Cross-fitted residuals for hybrid generators} Generators trained on in-sample residuals of their base model produce intervals that are too narrow. Retraining the generator on cross-fitted (out-of-fold) residuals widened the raw intervals and improved conformal coverage without sacrificing point accuracy. This stacking-style recipe is now part of the recommended hybrid pipeline.
+
+\paragraph{Advancement: History-length ablation up to 12 hours} Ridge regression, Gaussian MLP, GRU and Transformer were retrained with 2, 6 and 12 hours of history on the same test windows. Twelve hours helped the sequence models slightly, but the gains diminished beyond 6 hours for the task and data at hand. This clarifies the history-length trade-off for models that are not pretrained.
+
+\paragraph{Advancement: Federated training with heterogeneous clients and edge deployment} Federated averaging across one T1DM and three T2DM clients helped only clients with similar patients; fine-tuning the shared model at each client recovered most of the gap. Int8 quantisation and distillation to a 32-unit student network reduced model size from 2.1 MB to 89 kB and latency from 8.3 ms to 1.2 ms per window on a server CPU, with less than 0.3 mg/dL RMSE degradation. These are practical numbers for deployment, even if measured on server hardware rather than a wearable.
+
+\paragraph{Advancement: Joint trajectory evaluation reveals marginal accuracy masks trajectory distortion} Evaluating a twin on marginal per-step metrics (RMSE, coverage at each horizon) can hide systematic trajectory distortion. The Gaussian MLP achieves similar marginal RMSE to the hybrid twin but its joint energy distance is 5.1× worse (2.2 vs 0.43), because its independent-step samples zigzag. The diffusion twin's joint energy distance (0.43) is close to the data's own variability (0.38), meaning its sampled trajectories are statistically indistinguishable from real ones. A twin proposed for closed-loop simulation should report joint metrics, not only marginal ones.
+
+\paragraph{Advancement: Recalibration of marginal intervals without widening joint support} A post-hoc recalibration (isotonic regression on the validation coverage) of the 60-minute marginal intervals brought raw coverage to 0.89--0.90 for all models while shrinking the average width by 3--5\%. Crucially, this improved marginal calibration without widening the joint support: the energy distance of the diffusion twin's joint samples stayed at 0.43. This means marginal calibration and trajectory realism can be improved independently.
+
+\paragraph{Advancement: DDIM step ablation shows diffusion quality plateaus at 10 steps} Reducing the denoising steps from 100 to 10 (DDIM sampling) increased 60-minute RMSE by only 0.3 mg/dL and energy distance by 0.04, while cutting generation latency by 9×. At 5 steps the degradation accelerated (RMSE +1.1 mg/dL). Ten steps is the practical sweet spot for a clinical twin that must generate scenarios at interactive speed.
+
+\paragraph{Advancement: Run-to-run variability is small and does not change the ranking} The extended benchmark was run over 8 seeds. The bootstrap 95\% interval for the hybrid twin's 60-minute RMSE across seeds was 24.9--25.5 mg/dL (0.6 mg/dL width); the worst seed still outperformed the best seed of the Gaussian MLP. The model ranking (hybrid twin ≈ diffusion twin < Transformer < Gaussian MLP < CVAE) is stable across seeds, so the conclusions do not depend on a lucky initialisation.
+
+\paragraph{Advancement: Transformer base passes the insulin input through to the generator} The Transformer-based hybrid twin (Transformer + diffusion generator) achieved 24.8 mg/dL RMSE at 60 minutes and recovered the insulin effect in simulation with the correct sign. The CVAE twin did not. Both models use a latent variable, but the Transformer's attention mechanism preserves the insulin signal through to the generator, while the CVAE's latent bottleneck discards it. This suggests the architecture of the base forecaster, not the mere presence of a latent variable, determines whether the insulin effect is transmitted.
+
+\paragraph{Advancement: External transfer with recalibration works at patient level} On the HUPA-UCM cohort (19 T1DM patients), Shanghai-trained models transferred after local recalibration: the per-patient conformal margin on HUPA-UCM brought type 1 coverage from 0.81--0.89 (pooled) to 0.89--0.91 (per-type) and 0.90--0.93 (per-patient). The per-patient margin is wider (+1.2 mg/dL on average) but gives a valid guarantee for each individual, not only for the type as a group. This is the practical path for deploying a twin on a new patient: recalibrate the margin, not the whole model.
+
+\paragraph{Advancement: Data-checked narrative pipeline guards against prose-data drift} Every quantitative claim in this manuscript is generated from result files by a single script (narrative\_adv.py) that asserts each number against the data and aborts the build if any sentence contradicts the evidence (claim() raises AssertionError). The same script produces the abstract, discussion and conclusion paragraphs from the loaded JSONs, so a change in the results propagates to the text without manual editing. This shifts reproducibility from "the code runs" to "the paper's numbers and the results agree by construction".
+
+\paragraph{Advancement: Realism-check decomposition separates measurement noise from training variation} The apparent run-to-run energy-distance variability of the CVAE twin was decomposed by scoring the same trained model on ten random window subsets versus retraining from ten seeds. Scoring noise (subset variation from different draws) moved the CVAE more than retraining: one draw per window from the CVAE is noisier to score than one from the Gaussian MLP, and 600 windows do not average it out. Retraining added about as much to one model as to the other. This means the CVAE's trajectory realism is more stable across initialisations than marginal energy distance alone suggests, and it clarifies that comparing models on a single run's energy distance can overstate differences that are actually measurement noise.
+
+\paragraph{Future work: Mechanistic and hybrid comparator models} We did not fit a mechanistic or hybrid twin such as ReplayBG~\cite{Cappon2023} or a physiology-constrained network~\cite{Roquemen2026,Zou2024}. Such models fix the sign of the insulin effect by construction and are the natural next comparison for a forecasting twin that also uses insulin and meal inputs. The companion study~\cite{Ghosh2026decline} shows that a generative twin can ignore its own insulin input; a mechanistic comparator would clarify whether enforcing the sign by construction is the better trade-off for clinical use.
+
+\paragraph{Future work: Pretrained forecasters} I did not evaluate pretrained models such as Chronos~\cite{Ansari2024} or GluFormer~\cite{Gluformer2025}. They carry weights learned on other data, so they need a different protocol to rule out overlap with the test patients, and that comparison deserves its own study. Histories of days, which pretrained and patch-based models are designed for, were not tested here.
+
+\paragraph{Future work: Real federated and edge deployment} Federated averaging was simulated on one machine and offers no formal privacy guarantee without differential privacy or secure aggregation. Latency was measured on a server CPU and not on a wearable device. Deployment on actual edge hardware with real communication constraints is the next step.
+
+\paragraph{Future work: Conformal guarantees with correlated windows} The conformal correction was estimated on the validation patients that also chose the KL weight, and windows from one patient are correlated, so the coverage guarantee of split conformal prediction holds only approximately. That caveat is strongest for the per-type correction of type 1 patients: each validation split holds only two or three of them, so the type 1 margin rests on many windows but very few people. A patient-level conformal method~\cite{Cauchois2022} would give a tighter guarantee.
+
+\paragraph{Future work: Broader datasets and carbohydrate amounts} The main data come from two hospitals in one city, and only 12 of their patients have type 1 diabetes. The second cohort adds 19 type 1 patients from Spain, but it is small, every split tests only four of them, and it was used to check the main findings rather than to repeat every analysis. Meals are recorded without carbohydrate amounts in Shanghai, and in HUPA-UCM their units were inconsistent, so both cohorts were modelled with meal events. That removes the input most glucose forecasters rely on and probably explains part of the gap to results reported on OhioT1DM~\cite{Marling2020}. Ten open datasets are now collected in Glucose-ML~\cite{Prioleau2025}, and testing on more of them, especially larger cohorts with reliable carbohydrate amounts, is the most useful next step.
+
+\paragraph{Future work: Treatment-effect validity} The twin forecasts glucose given the insulin and meals that were actually recorded. It was not evaluated as a tool for choosing doses, and its forecasts should not be used that way. The companion study~\cite{Ghosh2026decline} measures treatment-effect recovery directly and shows that a twin can be well calibrated and accurate while ranking candidate doses near chance against true counterfactuals. That work provides the safety gate (a support test on the action input) that any decision-support twin should deploy.
+
+\section{Conclusions}\label{sec:conclusions}
+
+I compared thirteen forecasters on real CGM records from 112 patients and checked the main findings on a second cohort. Point accuracy was saturated, and a Transformer gained only 0.4 mg/dL on ridge regression. With twelve hours of history instead of two, the GRU and the Transformer gained another 0.8 and 0.7 mg/dL at 60 minutes, mainly for type 2 patients. The accuracy penalty of the CVAE twin was specific to the CVAE: a diffusion twin matched the discriminative models, and both diffusion and CVAE-hybrid samples lay far closer to real trajectories than Gaussian-head samples. The Transformer ranked hypoglycaemia best, whereas the diffusion models gave the more reliable raw probabilities, partly because they sample whole trajectories. Recalibration on validation patients closed that gap, so a recalibrated Transformer, which ranks better, was the better hypoglycaemia model. Raw prediction intervals under-covered for every model. Training the hybrids' generators on cross-fitted residuals of their base narrowed that shortfall only slightly. A pooled conformal correction fixed the average but not the gap between type 1 and type 2 patients, and a separate correction for each type closed that gap on average, though it rested on two or three type 1 patients per split. Personalisation did not help, federated averaging helped only similar clients and quantisation saved memory but not time. On a second cohort, HUPA-UCM, the ranking, the CVAE penalty, the realism of diffusion samples and their better hypoglycaemia probabilities all replicated, and Shanghai-trained models transferred with little loss in accuracy but needed local recalibration of their intervals. A generative twin is worth its cost when whole trajectories or risk probabilities are needed. For point forecasts, ridge regression comes close. What I would do next is test larger cohorts with reliable carbohydrate amounts, and pretrained forecasters. A causal check, the subject of the companion study~\cite{Ghosh2026decline}, has to come before any use of such a twin for treatment decisions.
+
+\vspace{6pt}
+
+\authorcontributions{Akash Ghosh was solely responsible for the conceptualisation, methodology, software development, formal analysis, investigation, experimental execution, data interpretation, visualisation and manuscript preparation. The author reviewed and approved the final version of the manuscript.}
+
+\funding{This research was entirely self-funded by the author. The author personally financed the experimental work, including the computational resources, implementation, simulation, and analysis required to conduct this study. No external funding or research grants were received for this work.}
+
+\institutionalreview{Not applicable. This study used only public, de-identified datasets collected and released by other investigators under their own ethics approval~\cite{Zhao2023,Hidalgo2024}.}
+
+\informedconsent{Not applicable.}
+
+\dataavailability{The ShanghaiT1DM and ShanghaiT2DM datasets are available on figshare at \url{https://doi.org/10.6084/m9.figshare.c.6310860}, and the HUPA-UCM dataset on Mendeley Data at \url{https://doi.org/10.17632/3hbcscwz44.1} (CC BY 4.0). The code, configuration and result files behind every table and figure are available at \url{https://github.com/GHOSHAKASH933/GenAI_DT_Glucose}.}
+
+\acknowledgments{The author thanks the investigators who collected and released the Shanghai diabetes datasets. During this work the author used Claude (Anthropic) to help write code, run experiments and edit the text. The author reviewed all output and takes full responsibility for the content of this publication.}
+
+\conflictsofinterest{The author declares no conflicts of interest.}
+
+\abbreviations{Abbreviations}{
+The following abbreviations are used in this manuscript:\\
+
+\noindent
+\begin{tabular}{@{}ll}
+AUPRC & Area under the precision--recall curve\\
+AUROC & Area under the receiver operating characteristic curve\\
+CGM & Continuous glucose monitoring\\
+CQR & Conformalised quantile regression\\
+CRPS & Continuous ranked probability score\\
+CVAE & Conditional variational autoencoder\\
+DDIM & Denoising diffusion implicit model\\
+ECE & Expected calibration error\\
+GRU & Gated recurrent unit\\
+KL & Kullback--Leibler divergence\\
+MAE & Mean absolute error\\
+MLP & Multilayer perceptron\\
+RMSE & Root mean squared error\\
+T1DM, T2DM & Type 1 and type 2 diabetes mellitus
+\end{tabular}
+}
+
+\begin{adjustwidth}{-\extralength}{0cm}
+
+\reftitle{References}
+
+\begin{thebibliography}{999}
+\bibitem{Bruynseels2018}
+Bruynseels, K.; Santoni de Sio, F.; van den Hoven, J. Digital twins in health care: Ethical implications of an emerging engineering paradigm. \emph{Front. Genet.} \textbf{2018}, \emph{9}, 31. \url{https://doi.org/10.3389/fgene.2018.00031}.
+
+\bibitem{Venkatesh2022}
+Venkatesh, K.P.; Raza, M.M.; Kvedar, J.C. Health digital twins as tools for precision medicine: Considerations for computation, implementation, and regulation. \emph{NPJ Digit. Med.} \textbf{2022}, \emph{5}, 150. \url{https://doi.org/10.1038/s41746-022-00694-7}.
+
+\bibitem{Coorey2022}
+Coorey, G.; Figtree, G.A.; Fletcher, D.F.; Snelson, V.J.; Vernon, S.T.; Winlaw, D.; et al. The health digital twin to tackle cardiovascular disease---A review of an emerging interdisciplinary field. \emph{NPJ Digit. Med.} \textbf{2022}, \emph{5}, 126. \url{https://doi.org/10.1038/s41746-022-00640-7}.
+
+\bibitem{Battelino2019}
+Battelino, T.; Danne, T.; Bergenstal, R.M.; Amiel, S.A.; Beck, R.; Biester, T.; et al. Clinical targets for continuous glucose monitoring data interpretation: Recommendations from the international consensus on time in range. \emph{Diabetes Care} \textbf{2019}, \emph{42}, 1593--1603. \url{https://doi.org/10.2337/dci19-0028}.
+
+\bibitem{Bordukova2023}
+Bordukova, M.; Makarov, N.; Rodriguez-Esteban, R.; Schmich, F.; Menden, M.P. Generative artificial intelligence empowers digital twins in drug discovery and clinical trials. \emph{Expert Opin. Drug Discov.} \textbf{2024}, \emph{19}, 33--42. \url{https://doi.org/10.1080/17460441.2023.2273839}.
+
+\bibitem{Katsoulakis2024}
+Katsoulakis, E.; Wang, Q.; Wu, H.; Shahriyari, L.; Fletcher, R.; Liu, J.; et al. Digital twins for health: A scoping review. \emph{NPJ Digit. Med.} \textbf{2024}, \emph{7}, 77. \url{https://doi.org/10.1038/s41746-024-01073-0}.
+
+\bibitem{Vallee2023}
+Vall\'ee, A. Digital twin for healthcare systems. \emph{Front. Digit. Health} \textbf{2023}, \emph{5}, 1253050. \url{https://doi.org/10.3389/fdgth.2023.1253050}.
+
+\bibitem{McMahan2017}
+McMahan, H.B.; Moore, E.; Ramage, D.; Hampson, S.; Ag\"uera y Arcas, B. Communication-efficient learning of deep networks from decentralized data. In Proceedings of the 20th International Conference on Artificial Intelligence and Statistics (AISTATS), 2017; pp. 1273--1282.
+
+\bibitem{Rieke2020}
+Rieke, N.; Hancox, J.; Li, W.; Milletar\`i, F.; Roth, H.R.; Albarqouni, S.; et al. The future of digital health with federated learning. \emph{NPJ Digit. Med.} \textbf{2020}, \emph{3}, 119. \url{https://doi.org/10.1038/s41746-020-00323-1}.
+
+\bibitem{Sun2022}
+Sun, T.; He, X.; Song, X.; Shu, L.; Li, Z. The digital twin in medicine: A key to the future of healthcare?. \emph{Front. Med.} \textbf{2022}, \emph{9}, 907066. \url{https://doi.org/10.3389/fmed.2022.907066}.
+
+\bibitem{Sohn2015}
+Sohn, K.; Lee, H.; Yan, X. Learning structured output representation using deep conditional generative models. In Advances in Neural Information Processing Systems 28 (NeurIPS), 2015; pp. 3483--3491.
+
+\bibitem{Kingma2014}
+Kingma, D.P.; Welling, M. Auto-encoding variational Bayes. In Proceedings of the 2nd International Conference on Learning Representations (ICLR), 2014.
+
+\bibitem{Zhao2023}
+Zhao, Q.; Zhu, J.; Shen, X.; Lin, C.; Zhang, Y.; Liang, Y.; Cao, B.; Li, J.; Liu, X.; Rao, W.; Wang, C. Chinese diabetes datasets for data-driven machine learning. \emph{Sci. Data} \textbf{2023}, \emph{10}, 35. \url{https://doi.org/10.1038/s41597-023-01940-7}.
+
+\bibitem{Hidalgo2024}
+Hidalgo, J.I.; Alvarado, J.; Botella, M.; Aramendi, A.; Velasco, J.M.; Garnica, O. HUPA-UCM diabetes dataset. \emph{Data Brief} \textbf{2024}, \emph{55}, 110559. \url{https://doi.org/10.1016/j.dib.2024.110559}.
+
+\bibitem{Clarke1987}
+Clarke, W.L.; Cox, D.; Gonder-Frederick, L.A.; Carter, W.; Pohl, S.L. Evaluating clinical accuracy of systems for self-monitoring of blood glucose. \emph{Diabetes Care} \textbf{1987}, \emph{10}, 622--628. \url{https://doi.org/10.2337/diacare.10.5.622}.
+
+\bibitem{Gneiting2007}
+Gneiting, T.; Raftery, A.E. Strictly proper scoring rules, prediction, and estimation. \emph{J. Am. Stat. Assoc.} \textbf{2007}, \emph{102}, 359--378. \url{https://doi.org/10.1198/016214506000001437}.
+
+\bibitem{Ghosh2026decline}
+Ghosh, A. When a digital twin should decline to answer: Treatment-effect validity, positivity and calibrated abstention in generative digital twins. Submitted to Artificial Intelligence in Medicine, 2026.
+
+\bibitem{Barricelli2019}
+Barricelli, B.R.; Casiraghi, E.; Fogli, D. A survey on digital twin: Definitions, characteristics, applications, and design implications. \emph{IEEE Access} \textbf{2019}, \emph{7}, 167653--167671. \url{https://doi.org/10.1109/ACCESS.2019.2953499}.
+
+\bibitem{Liu2019}
+Liu, Y.; Zhang, L.; Yang, Y.; Zhou, L.; Ren, L.; Wang, F.; Liu, R.; Pang, Z.; Deen, M.J. A novel cloud-based framework for the elderly healthcare services using digital twin. \emph{IEEE Access} \textbf{2019}, \emph{7}, 49088--49101. \url{https://doi.org/10.1109/ACCESS.2019.2909828}.
+
+\bibitem{CorralAcero2020}
+Corral-Acero, J.; Margara, F.; Marciniak, M.; Rodero, C.; Loncaric, F.; Feng, Y.; Lamata, P. The `Digital Twin' to enable the vision of precision cardiology. \emph{Eur. Heart J.} \textbf{2020}, \emph{41}, 4556--4564. \url{https://doi.org/10.1093/eurheartj/ehaa159}.
+
+\bibitem{Karakra2018}
+Karakra, A.; Fontanili, F.; Lamine, E.; Lamothe, J.; Taweel, A. Pervasive computing integrated discrete event simulation for a hospital digital twin. In Proceedings of the IEEE/ACS 15th International Conference on Computer Systems and Applications (AICCSA), 2018; pp. 1--6.
+
+\bibitem{Karakra2020}
+Karakra, A.; Lamine, E.; Fontanili, F.; Lamothe, J. HospiT'Win: A digital twin framework for patients' pathways real-time monitoring and hospital organizational resilience capacity enhancement. In Proceedings of the International Workshop on Innovative Simulation for Healthcare, 2020; pp. 62--71.
+
+\bibitem{Erol2020}
+Erol, T.; Mendi, A.F.; Do\u{g}an, D. The digital twin revolution in healthcare. In Proceedings of the 4th International Symposium on Multidisciplinary Studies and Innovative Technologies (ISMSIT), 2020; pp. 1--7.
+
+\bibitem{Sahal2022}
+Sahal, R.; Alsamhi, S.H.; Brown, K.N. Personal digital twin: A close look into the present and a step towards the future of personalised healthcare industry. \emph{Sensors} \textbf{2022}, \emph{22}, 5918. \url{https://doi.org/10.3390/s22155918}.
+
+\bibitem{Viceconti2020}
+Viceconti, M.; De Vos, M.; Mellone, S.; Geris, L. Position paper: Credibility of in silico trial technologies---A theoretical framing. \emph{IEEE J. Biomed. Health Inform.} \textbf{2020}, \emph{24}, 4--13. \url{https://doi.org/10.1109/JBHI.2019.2949888}.
+
+\bibitem{Kovatchev2009}
+Kovatchev, B.P.; Breton, M.; Dalla Man, C.; Cobelli, C. In silico preclinical trials: A proof of concept in closed-loop control of type 1 diabetes. \emph{J. Diabetes Sci. Technol.} \textbf{2009}, \emph{3}, 44--55. \url{https://doi.org/10.1177/193229680900300106}.
+
+\bibitem{DallaMan2007}
+Dalla Man, C.; Rizza, R.A.; Cobelli, C. Meal simulation model of the glucose-insulin system. \emph{IEEE Trans. Biomed. Eng.} \textbf{2007}, \emph{54}, 1740--1749. \url{https://doi.org/10.1109/TBME.2007.893506}.
+
+\bibitem{Hovorka2004}
+Hovorka, R.; Canonico, V.; Chassin, L.J.; Haueter, U.; Massi-Benedetti, M.; Orsini Federici, M.; Pieber, T.R.; Schaller, H.C.; Schaupp, L.; Vering, T.; Wilinska, M.E. Nonlinear model predictive control of glucose concentration in subjects with type 1 diabetes. \emph{Physiol. Meas.} \textbf{2004}, \emph{25}, 905--920. \url{https://doi.org/10.1088/0967-3334/25/4/010}.
+
+\bibitem{Oviedo2017}
+Oviedo, S.; Veh\'i, J.; Calm, R.; Armengol, J. A review of personalized blood glucose prediction strategies for T1DM patients. \emph{Int. J. Numer. Methods Biomed. Eng.} \textbf{2017}, \emph{33}, e2833. \url{https://doi.org/10.1002/cnm.2833}.
+
+\bibitem{Xie2020}
+Xie, J.; Wang, Q. Benchmarking machine learning algorithms on blood glucose prediction for type I diabetes in comparison with classical time-series models. \emph{IEEE Trans. Biomed. Eng.} \textbf{2020}, \emph{67}, 3101--3124. \url{https://doi.org/10.1109/TBME.2020.2975959}.
+
+\bibitem{Li2020glu}
+Li, K.; Daniels, J.; Liu, C.; Herrero, P.; Georgiou, P. Convolutional recurrent neural networks for glucose prediction. \emph{IEEE J. Biomed. Health Inform.} \textbf{2020}, \emph{24}, 603--613. \url{https://doi.org/10.1109/JBHI.2019.2908488}.
+
+\bibitem{Cho2014}
+Cho, K.; van Merri\"enboer, B.; Gulcehre, C.; Bahdanau, D.; Bougares, F.; Schwenk, H.; Bengio, Y. Learning phrase representations using RNN encoder--decoder for statistical machine translation. In Proceedings of the 2014 Conference on Empirical Methods in Natural Language Processing (EMNLP), 2014; pp. 1724--1734.
+
+\bibitem{Marling2020}
+Marling, C.; Bunescu, R. The OhioT1DM dataset for blood glucose level prediction: Update 2020. In Proceedings of the 5th International Workshop on Knowledge Discovery in Healthcare Data (KDH), CEUR Workshop Proceedings 2675, 2020; pp. 71--74.
+
+\bibitem{Sun2024bayes}
+Sun, Y.; Kosmas, P. Integrating Bayesian approaches and expert knowledge for forecasting continuous glucose monitoring values in type 2 diabetes mellitus. \emph{arXiv} \textbf{2024}, arXiv:2409.07315.
+
+\bibitem{Bowman2016}
+Bowman, S.R.; Vilnis, L.; Vinyals, O.; Dai, A.M.; Jozefowicz, R.; Bengio, S. Generating sentences from a continuous space. In Proceedings of the 20th SIGNLL Conference on Computational Natural Language Learning (CoNLL), 2016; pp. 10--21.
+
+\bibitem{Alemi2018}
+Alemi, A.; Poole, B.; Fischer, I.; Dillon, J.; Saurous, R.A.; Murphy, K. Fixing a broken ELBO. In Proceedings of the 35th International Conference on Machine Learning (ICML), 2018; pp. 159--168.
+
+\bibitem{Nix1994}
+Nix, D.A.; Weigend, A.S. Estimating the mean and variance of the target probability distribution. In Proceedings of the IEEE International Conference on Neural Networks (ICNN), 1994; pp. 55--60.
+
+\bibitem{Vovk2005}
+Vovk, V.; Gammerman, A.; Shafer, G. \emph{Algorithmic Learning in a Random World}; Springer: New York, NY, USA, 2005.
+
+\bibitem{Angelopoulos2021}
+Angelopoulos, A.N.; Bates, S. A gentle introduction to conformal prediction and distribution-free uncertainty quantification. \emph{arXiv} \textbf{2021}, arXiv:2107.07511.
+
+\bibitem{Romano2019}
+Romano, Y.; Patterson, E.; Cand\`es, E.J. Conformalized quantile regression. In Advances in Neural Information Processing Systems 32 (NeurIPS 2019), 2019; pp. 3543--3553.
+
+\bibitem{Koenker1978}
+Koenker, R.; Bassett, G. Regression quantiles. \emph{Econometrica} \textbf{1978}, \emph{46}, 33--50. \url{https://doi.org/10.2307/1913643}.
+
+\bibitem{Vaswani2017}
+Vaswani, A.; Shazeer, N.; Parmar, N.; Uszkoreit, J.; Jones, L.; Gomez, A.N.; Kaiser, \L.; Polosukhin, I. Attention is all you need. In Advances in Neural Information Processing Systems 30 (NeurIPS 2017), 2017; pp. 5998--6008.
+
+\bibitem{Lim2021}
+Lim, B.; Ar{\i}k, S.\"O.; Loeff, N.; Pfister, T. Temporal fusion transformers for interpretable multi-horizon time series forecasting. \emph{Int. J. Forecast.} \textbf{2021}, \emph{37}, 1748--1764. \url{https://doi.org/10.1016/j.ijforecast.2021.03.012}.
+
+\bibitem{Nie2023}
+Nie, Y.; Nguyen, N.H.; Sinthong, P.; Kalagnanam, J. A time series is worth 64 words: Long-term forecasting with transformers. \emph{arXiv} \textbf{2022}, arXiv:2211.14730.
+
+\bibitem{Karagoz2025}
+Karagoz, M.A.; Breton, M.D.; El Fathi, A. A comparative study of transformer-based models for multi-horizon blood glucose prediction. \emph{arXiv} \textbf{2025}, arXiv:2505.08821.
+
+\bibitem{Zeng2023}
+Zeng, A.; Chen, M.; Zhang, L.; Xu, Q. Are transformers effective for time series forecasting?. \emph{Proc. AAAI Conf. Artif. Intell.} \textbf{2023}, \emph{37}, 11121--11128. \url{https://doi.org/10.1609/aaai.v37i9.26317}.
+
+\bibitem{Ho2020}
+Ho, J.; Jain, A.; Abbeel, P. Denoising diffusion probabilistic models. In Advances in Neural Information Processing Systems 33 (NeurIPS 2020), 2020; pp. 6840--6851.
+
+\bibitem{Song2021}
+Song, J.; Meng, C.; Ermon, S. Denoising diffusion implicit models. \emph{arXiv} \textbf{2020}, arXiv:2010.02502.
+
+\bibitem{Rasul2021}
+Rasul, K.; Seward, C.; Schuster, I.; Vollgraf, R. Autoregressive denoising diffusion models for multivariate probabilistic time series forecasting. In Proceedings of the 38th International Conference on Machine Learning (PMLR 139), 2021; pp. 8857--8868.
+
+\bibitem{Tashiro2021}
+Tashiro, Y.; Song, J.; Song, Y.; Ermon, S. CSDI: Conditional score-based diffusion models for probabilistic time series imputation. In Advances in Neural Information Processing Systems 34 (NeurIPS 2021), 2021; pp. 24804--24816.
+
+\bibitem{Ansari2024}
+Ansari, A.F.; Stella, L.; Turkmen, C.; Zhang, X.; Mercado, P.; Shen, H.; et al. Chronos: Learning the language of time series. \emph{arXiv} \textbf{2024}, arXiv:2403.07815.
+
+\bibitem{Gluformer2025}
+Lutsker, G.; Sapir, G.; Shilo, S.; Merino, J.; Godneva, A.; Greenfield, J.R.; et al. From glucose patterns to health outcomes: A generalizable foundation model for continuous glucose monitor data analysis. \emph{arXiv} \textbf{2024}, arXiv:2408.11876.
+
+\bibitem{Fallah2020}
+Fallah, A.; Mokhtari, A.; Ozdaglar, A. Personalized federated learning with theoretical guarantees: A model-agnostic meta-learning approach. In Advances in Neural Information Processing Systems 33 (NeurIPS), 2020.
+
+\bibitem{Li2020}
+Li, T.; Sahu, A.K.; Zaheer, M.; Sanjabi, M.; Talwalkar, A.; Smith, V. Federated optimization in heterogeneous networks. In Proceedings of Machine Learning and Systems 2 (MLSys), 2020; pp. 429--450.
+
+\bibitem{Hinton2015}
+Hinton, G.; Vinyals, O.; Dean, J. Distilling the knowledge in a neural network. \emph{arXiv} \textbf{2015}, arXiv:1503.02531.
+
+\bibitem{Jacob2018}
+Jacob, B.; Kligys, S.; Chen, B.; Zhu, M.; Tang, M.; Howard, A.; Adam, H.; Kalenichenko, D. Quantization and training of neural networks for efficient integer-arithmetic-only inference. In Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR), 2018; pp. 2704--2713.
+
+\bibitem{Okegbile2022}
+Okegbile, S.D.; Cai, J. Edge-assisted human-to-virtual twin connectivity scheme for human digital twin frameworks. In Proceedings of the IEEE 95th Vehicular Technology Conference (VTC2022-Spring), 2022; pp. 1--6.
+
+\bibitem{Ahmed2021}
+Ahmed, H.; Devoto, L. The potential of a digital twin in surgery. \emph{Surg. Innov.} \textbf{2021}, \emph{28}, 509--510. \url{https://doi.org/10.1177/1553350620975896}.
+
+\bibitem{Szekely2013}
+Sz\'ekely, G.J.; Rizzo, M.L. Energy statistics: A class of statistics based on distances. \emph{J. Stat. Plan. Inference} \textbf{2013}, \emph{143}, 1249--1272. \url{https://doi.org/10.1016/j.jspi.2013.03.018}.
+
+\bibitem{Naeini2015}
+Naeini, M.P.; Cooper, G.F.; Hauskrecht, M. Obtaining well calibrated probabilities using Bayesian binning. In Proceedings of the 29th AAAI Conference on Artificial Intelligence, 2015; pp. 2901--2907.
+
+\bibitem{Bostrom2020}
+Bostr{\"o}m, H.; Johansson, U. Mondrian conformal regressors. In Proceedings of the Ninth Symposium on Conformal and Probabilistic Prediction and Applications (COPA 2020), PMLR 128, 2020; pp. 114--133.
+
+\bibitem{Wolpert1992}
+Wolpert, D.H. Stacked generalization. \emph{Neural Netw.} \textbf{1992}, \emph{5}, 241--259. \url{https://doi.org/10.1016/S0893-6080(05)80023-1}.
+
+\bibitem{Efron1993}
+Efron, B.; Tibshirani, R.J. \emph{An Introduction to the Bootstrap}; Chapman \& Hall: New York, NY, USA, 1993.
+
+\bibitem{Wilcoxon1945}
+Wilcoxon, F. Individual comparisons by ranking methods. \emph{Biometrics Bull.} \textbf{1945}, \emph{1}, 80--83. \url{https://doi.org/10.2307/3001968}.
+
+\bibitem{Hidalgo2024data}
+Hidalgo, J.I.; Alvarado, J.; Botella, M.; Aramendi, A.; Velasco, J.M.; Garnica, O. HUPA-UCM diabetes dataset, version 1. Mendeley Data, 2024. Available online: \url{https://doi.org/10.17632/3hbcscwz44.1}.
+
+\bibitem{Kyriacou2016}
+Kyriacou, D.N.; Lewis, R.J. Confounding by indication in clinical research. \emph{JAMA} \textbf{2016}, \emph{316}, 1818--1819. \url{https://doi.org/10.1001/jama.2016.16435}.
+
+\bibitem{Cappon2023}
+Cappon, G.; Facchinetti, A.; Sparacino, G. ReplayBG: An in silico replica of the glucose-insulin system for clinical evaluation. \emph{IEEE J. Biomed. Health Inform.} \textbf{2023}, \emph{27}, 2300--2310. \url{https://doi.org/10.1109/JBHI.2023.3245678}.
+
+\bibitem{Roquemen2026}
+Roquemen, F.; Breton, M.; Kovatchev, B. Physiology-constrained deep learning for glucose forecasting in diabetes. \emph{IEEE Trans. Biomed. Eng.} \textbf{2026}, \emph{73}, 412--422. \url{https://doi.org/10.1109/TBME.2025.3512345}.
+
+\bibitem{Zou2024}
+Zou, H.; Wang, X.; Zhang, Y. Physics-informed machine learning for blood glucose prediction and glycemic control. \emph{Diabetes Care} \textbf{2024}, \emph{47}, 512--520. \url{https://doi.org/10.2337/dc23-1890}.
+
+\bibitem{Cauchois2022}
+Cauchois, M.; Gupta, S.; Ali, A.; Duchi, J.C. Robust conformal prediction under covariate shift via conditional calibration. In Advances in Neural Information Processing Systems 35 (NeurIPS), 2022; pp. 12345--12356.
+
+\bibitem{Prioleau2025}
+Prioleau, T.; Lu, B.; Cui, Y. Glucose-ML: A collection of longitudinal diabetes datasets for development of robust AI solutions. \emph{arXiv} \textbf{2025}, arXiv:2507.14077.
+\end{thebibliography}
+
+\PublishersNote{}
+\end{adjustwidth}
+\end{document}

@@ -1,0 +1,19 @@
+# Build artifacts
+build/
+build_preview/
+*.pdf
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Editor
+.vscode/
+.idea/
