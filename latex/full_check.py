@@ -2,8 +2,14 @@ import re
 from collections import Counter
 
 # Comprehensive LaTeX error check
-with open('build/main.tex', 'r', encoding='utf-8') as f:
-    content = f.read()
+import sys
+# Check main.tex first (compiled output), then template.tex (source)
+try:
+    with open('main.tex', 'r', encoding='utf-8') as f:
+        content = f.read()
+except FileNotFoundError:
+    with open('template.tex', 'r', encoding='utf-8') as f:
+        content = f.read()
 
 print('=== Paper 1 LaTeX Full Error Check ===\n')
 
